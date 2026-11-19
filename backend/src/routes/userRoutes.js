@@ -1,5 +1,5 @@
 import express from 'express';
-import { getUsers, getDoctors, createUser, updateUser } from '../controllers/userController.js';
+import { getUsers, getDoctors, createUser, updateUser, resetUserPassword } from '../controllers/userController.js';
 import { protect } from '../middlewares/authMiddleware.js';
 import { authorizeRoles } from '../middlewares/rbacMiddleware.js';
 
@@ -15,5 +15,8 @@ router.get('/doctors', getDoctors);
 
 router.route('/:id')
   .put(authorizeRoles('SUPER_ADMIN', 'HOSPITAL_ADMIN'), updateUser);
+
+router.route('/:id/reset-password')
+  .post(authorizeRoles('SUPER_ADMIN', 'HOSPITAL_ADMIN'), resetUserPassword);
 
 export default router;

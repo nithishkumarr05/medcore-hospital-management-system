@@ -8,7 +8,11 @@ import {
   BedDouble, 
   Plus,
   Lock,
-  X
+  X,
+  KeyRound,
+  UserCheck,
+  UserX,
+  RefreshCw
 } from 'lucide-react';
 import api from '../../services/api';
 
@@ -25,12 +29,18 @@ export const AdminView = () => {
   const [userForm, setUserForm] = useState({
     name: '',
     email: '',
+    loginId: '',
     password: 'password123',
     role: 'DOCTOR',
     phone: '',
     specialty: '',
     consultationFee: 500
   });
+
+  // Password Reset Modal State
+  const [resetModalUser, setResetModalUser] = useState(null);
+  const [newPassword, setNewPassword] = useState('password123');
+  const [resetLoading, setResetLoading] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
@@ -62,11 +72,56 @@ export const AdminView = () => {
       const { data } = await api.post('/users', userForm);
       if (data.success) {
         setShowAddUser(false);
+        setUserForm({
+          name: '',
+          email: '',
+          loginId: '',
+          password: 'password123',
+          role: 'DOCTOR',
+          phone: '',
+          specialty: '',
+          consultationFee: 500
+        });
         fetchData();
-        alert(`User account created for ${data.data.name} (${data.data.role})`);
+        alert(`Account created for ${data.data.name} (Role: ${data.data.role}, Login ID: ${data.data.loginId})`);
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to create user');
+      alert(err.response?.data?.message || 'Failed to create user account.');
+    }
+  };
+
+  const handleToggleStatus = async (user) => {
+    const nextStatus = user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    const confirmChange = window.confirm(`Change account status of ${user.name} to ${nextStatus}?`);
+    if (!confirmChange) return;
+
+    try {
+      const { data } = await api.put(`/users/${user._id}`, { status: nextStatus });
+      if (data.success) {
+        setUsers(users.map(u => u._id === user._id ? { ...u, status: nextStatus } : u));
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to update account status.');
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (!resetModalUser) return;
+    setResetLoading(true);
+    try {
+      const { data } = await api.post(`/users/${resetModalUser._id}/reset-password`, {
+        newPassword
+      });
+      if (data.success) {
+        alert(data.message || `Password reset successfully for ${resetModalUser.name}`);
+        setResetModalUser(null);
+        setNewPassword('password123');
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to reset password.');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -80,14 +135,14 @@ export const AdminView = () => {
             <span>Hospital Administration & Enterprise Security</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            User access management, clinical departments, ward tariffs, and immutable audit trails
+            User access control, separate role credentials, clinical departments, ward tariffs, and immutable audit trails
           </p>
         </div>
 
         {tab === 'users' && (
           <button
             onClick={() => setShowAddUser(true)}
-            className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition self-start"
+            className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition self-start cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Create Staff Account</span>
@@ -98,7 +153,7 @@ export const AdminView = () => {
       {/* Tabs */}
       <div className="flex space-x-2 border-b border-slate-200 dark:border-slate-800">
         {[
-          { id: 'users', label: 'User Roles & Staff', icon: Users },
+          { id: 'users', label: 'User Accounts & Roles', icon: Users },
           { id: 'departments', label: 'Clinical Departments', icon: Building },
           { id: 'wards', label: 'Wards & Bed Tariffs', icon: BedDouble },
           { id: 'audit', label: 'Security Audit Logs', icon: History },
@@ -124,16 +179,35 @@ export const AdminView = () => {
       {/* Tab: Users & Roles */}
       {tab === 'users' && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                Active Staff Accounts ({users.length})
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Each account possesses dedicated Login credentials and role-specific dashboard access.
+              </p>
+            </div>
+            <button
+              onClick={fetchData}
+              className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Refresh</span>
+            </button>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100 dark:border-slate-800">
                 <tr>
                   <th className="px-6 py-4">Employee / Staff Name</th>
+                  <th className="px-6 py-4">Login ID</th>
                   <th className="px-6 py-4">System Role</th>
-                  <th className="px-6 py-4">Email</th>
-                  <th className="px-6 py-4">Phone</th>
+                  <th className="px-6 py-4">Email Address</th>
                   <th className="px-6 py-4">Specialty / Fee</th>
                   <th className="px-6 py-4">Status</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -143,19 +217,50 @@ export const AdminView = () => {
                       {u.name}
                     </td>
                     <td className="px-6 py-4">
+                      <span className="font-mono font-bold text-teal-600 dark:text-teal-400 px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60">
+                        {u.loginId || u.email?.split('@')[0]}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
                       <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                         {u.role}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{u.email}</td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{u.phone || '-'}</td>
                     <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
                       {u.specialty ? `${u.specialty} (₹${u.consultationFee})` : '-'}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        u.status === 'ACTIVE'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                      }`}>
                         {u.status}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 text-right space-x-2">
+                      <button
+                        onClick={() => handleToggleStatus(u)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${
+                          u.status === 'ACTIVE'
+                            ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300'
+                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        }`}
+                        title={u.status === 'ACTIVE' ? 'Deactivate Account' : 'Activate Account'}
+                      >
+                        {u.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setResetModalUser(u);
+                          setNewPassword('password123');
+                        }}
+                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                        title="Reset Account Password"
+                      >
+                        Reset Key
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -227,15 +332,9 @@ export const AdminView = () => {
                       <td className="px-6 py-4 font-mono font-bold text-slate-900 dark:text-slate-100">
                         {log.action}
                       </td>
-                      <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
-                        {log.module}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-slate-800 dark:text-slate-200">
-                        {log.userName || 'System'}
-                      </td>
-                      <td className="px-6 py-4 text-slate-500">
-                        {log.userRole || '-'}
-                      </td>
+                      <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{log.module}</td>
+                      <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{log.user?.name || 'System Service'}</td>
+                      <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{log.user?.role || '-'}</td>
                       <td className="px-6 py-4">
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                           {log.status}
@@ -255,25 +354,42 @@ export const AdminView = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-base font-black text-slate-900 dark:text-white">Create Staff Account</h2>
-              <button onClick={() => setShowAddUser(false)} className="p-2 text-slate-400">
+              <div>
+                <h2 className="text-base font-black text-slate-900 dark:text-white">Create Staff Account</h2>
+                <p className="text-xs text-slate-500">Assign role and specific Login ID credentials</p>
+              </div>
+              <button onClick={() => setShowAddUser(false)} className="p-2 text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateUser} className="space-y-4 mt-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Dr. Ramesh Gupta"
-                  value={userForm.name}
-                  onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Dr. Ramesh Gupta"
+                    value={userForm.name}
+                    onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                    Login ID (Unique)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. dr.ramesh (defaults to email prefix)"
+                    value={userForm.loginId}
+                    onChange={(e) => setUserForm({ ...userForm, loginId: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -292,6 +408,21 @@ export const AdminView = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                    Initial Password *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={userForm.password}
+                    onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
                     System Role *
                   </label>
                   <select
@@ -299,8 +430,8 @@ export const AdminView = () => {
                     onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold"
                   >
-                    <option value="DOCTOR">Doctor</option>
-                    <option value="NURSE">Nurse</option>
+                    <option value="DOCTOR">Doctor / Consultant</option>
+                    <option value="NURSE">Nurse / Ward Care</option>
                     <option value="RECEPTIONIST">Receptionist</option>
                     <option value="LAB_TECHNICIAN">Lab Technician</option>
                     <option value="RADIOLOGY_TECHNICIAN">Radiology Technician</option>
@@ -309,8 +440,20 @@ export const AdminView = () => {
                     <option value="INSURANCE_TPA">Insurance / TPA</option>
                     <option value="STORE_INVENTORY">Store & Inventory</option>
                     <option value="HOSPITAL_ADMIN">Hospital Admin</option>
-                    <option value="MANAGEMENT">Management</option>
+                    <option value="MANAGEMENT">Executive Management</option>
                   </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                    Contact Phone
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="+91 98801 xxxxx"
+                    value={userForm.phone}
+                    onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  />
                 </div>
               </div>
 
@@ -355,6 +498,60 @@ export const AdminView = () => {
                   className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-600/30"
                 >
                   Create Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Password Modal */}
+      {resetModalUser && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center space-x-2">
+                <KeyRound className="w-5 h-5 text-teal-600" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Reset Staff Password</h3>
+              </div>
+              <button onClick={() => setResetModalUser(null)} className="p-1.5 text-slate-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleResetPassword} className="space-y-3 mt-4">
+              <p className="text-xs text-slate-500">
+                Set a new password for <strong className="text-slate-800 dark:text-slate-200">{resetModalUser.name}</strong> ({resetModalUser.role})
+              </p>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  New Password
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setResetModalUser(null)}
+                  className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetLoading}
+                  className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition shadow-md disabled:opacity-50"
+                >
+                  {resetLoading ? 'Resetting...' : 'Save New Key'}
                 </button>
               </div>
             </form>

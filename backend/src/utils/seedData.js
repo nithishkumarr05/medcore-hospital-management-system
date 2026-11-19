@@ -224,6 +224,7 @@ export const seedDatabase = async () => {
     for (const u of usersData) {
       const created = await User.create({
         ...u,
+        loginId: u.email.split('@')[0],
         password: defaultPassword
       });
       users.push(created);

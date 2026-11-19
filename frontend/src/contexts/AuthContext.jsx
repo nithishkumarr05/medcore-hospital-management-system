@@ -19,6 +19,22 @@ export const ROLES = {
   PATIENT: { label: 'Patient Portal', defaultPath: '/patient-portal', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' }
 };
 
+export const ROLE_DASHBOARD_ROUTES = {
+  SUPER_ADMIN: '/dashboard',
+  HOSPITAL_ADMIN: '/dashboard',
+  RECEPTIONIST: '/appointments',
+  DOCTOR: '/consultation',
+  NURSE: '/nursing',
+  LAB_TECHNICIAN: '/laboratory',
+  RADIOLOGY_TECHNICIAN: '/radiology',
+  PHARMACIST: '/pharmacy',
+  BILLING_CASHIER: '/billing',
+  INSURANCE_TPA: '/insurance',
+  STORE_INVENTORY: '/inventory',
+  MANAGEMENT: '/reports',
+  PATIENT: '/patient-portal'
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('growwpark_token') || null);
@@ -40,7 +56,7 @@ export const AuthProvider = ({ children }) => {
 
   const toggleDarkMode = () => setDarkMode(prev => !prev);
 
-  // Load user session on mount
+  // Load user session on mount directly from backend DB verification
   useEffect(() => {
     const fetchMe = async () => {
       if (!token) {
@@ -49,17 +65,17 @@ export const AuthProvider = ({ children }) => {
       }
       try {
         const { data } = await api.get('/auth/me');
-        if (data.success) {
+        if (data.success && data.user) {
           setUser(data.user);
           if (data.user.hospital?._id) {
             localStorage.setItem('growwpark_hospital_id', data.user.hospital._id);
           }
+        } else {
+          logout();
         }
       } catch (err) {
-        console.error('Session restore failed:', err.message);
-        localStorage.removeItem('growwpark_token');
-        setToken(null);
-        setUser(null);
+        console.error('Session verification failed:', err.message);
+        logout();
       } finally {
         setLoading(false);
       }
@@ -68,9 +84,14 @@ export const AuthProvider = ({ children }) => {
     fetchMe();
   }, [token]);
 
-  const login = async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password });
-    if (data.success) {
+  const login = async (loginIdentifier, password) => {
+    const { data } = await api.post('/auth/login', { 
+      loginId: loginIdentifier,
+      email: loginIdentifier,
+      password 
+    });
+
+    if (data.success && data.user) {
       localStorage.setItem('growwpark_token', data.token);
       setToken(data.token);
       setUser(data.user);
@@ -88,21 +109,6 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const switchRole = async (targetRole) => {
-    try {
-      const { data } = await api.post('/auth/switch-role', { targetRole });
-      if (data.success) {
-        localStorage.setItem('growwpark_token', data.token);
-        setToken(data.token);
-        setUser(data.user);
-        return data.user;
-      }
-    } catch (err) {
-      console.error('Role switch failed:', err);
-      throw err;
-    }
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -115,7 +121,7 @@ export const AuthProvider = ({ children }) => {
         toggleDarkMode,
         login,
         logout,
-        switchRole
+        getRoleDefaultRoute: (r) => ROLE_DASHBOARD_ROUTES[r] || '/dashboard'
       }}
     >
       {children}

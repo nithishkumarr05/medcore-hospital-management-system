@@ -42,12 +42,36 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+// Public Route Guard (prevents logged in users from seeing login again)
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated, user, getRoleDefaultRoute } = useAuth();
+
+  if (isAuthenticated && user) {
+    return <Navigate to={getRoleDefaultRoute(user.role)} replace />;
+  }
+
+  return children;
+};
+
+// Automatic Landing Redirect based on authenticated user's role
+const RoleHomeRedirect = () => {
+  const { user, getRoleDefaultRoute } = useAuth();
+  return <Navigate to={getRoleDefaultRoute(user?.role)} replace />;
+};
+
 export default function App() {
   return (
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route 
+            path="/login" 
+            element={
+              <PublicRoute>
+                <Login />
+              </PublicRoute>
+            } 
+          />
 
           <Route
             path="/"
@@ -57,7 +81,7 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route index element={<RoleHomeRedirect />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="patients" element={<PatientList />} />
             <Route path="appointments" element={<AppointmentsView />} />
@@ -79,7 +103,7 @@ export default function App() {
             <Route path="admin" element={<AdminView />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<RoleHomeRedirect />} />
         </Routes>
       </Router>
     </AuthProvider>
