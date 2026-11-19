@@ -104,7 +104,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 09:00 AM - 01:00 PM',
       fee: '₹600',
       room: 'Pediatric Care Block 3',
-      image: '/doctors/dr-meenakshi.jpg',
+      image: '/doctors/dr-meenakshi.jpg?v=2',
       rating: 4.9
     }
   ];
