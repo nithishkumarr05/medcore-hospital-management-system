@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { MainLayout } from './layouts/MainLayout';
+import { LandingPage } from './pages/LandingPage';
 import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { PatientList } from './modules/Patients/PatientList';
@@ -23,7 +24,7 @@ import { ReportsView } from './modules/Reports/ReportsView';
 import { PatientPortalView } from './modules/PatientPortal/PatientPortalView';
 import { AdminView } from './modules/Admin/AdminView';
 
-// Protected Route Guard
+// Protected Route Guard for Staff & Clinical Workspaces
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
 
@@ -53,10 +54,13 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
-// Automatic Landing Redirect based on authenticated user's role
-const RoleHomeRedirect = () => {
-  const { user, getRoleDefaultRoute } = useAuth();
-  return <Navigate to={getRoleDefaultRoute(user?.role)} replace />;
+// Fallback Route Handler
+const RouteFallback = () => {
+  const { isAuthenticated, user, getRoleDefaultRoute } = useAuth();
+  if (isAuthenticated && user) {
+    return <Navigate to={getRoleDefaultRoute(user.role)} replace />;
+  }
+  return <Navigate to="/" replace />;
 };
 
 export default function App() {
@@ -64,6 +68,11 @@ export default function App() {
     <AuthProvider>
       <Router>
         <Routes>
+          {/* Public Hospital Website & Landing Page */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/landing" element={<LandingPage />} />
+
+          {/* Secure Staff Login Page */}
           <Route 
             path="/login" 
             element={
@@ -73,37 +82,37 @@ export default function App() {
             } 
           />
 
+          {/* Protected Clinical, Administrative & Operational Modules */}
           <Route
-            path="/"
             element={
               <ProtectedRoute>
                 <MainLayout />
               </ProtectedRoute>
             }
           >
-            <Route index element={<RoleHomeRedirect />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="patients" element={<PatientList />} />
-            <Route path="appointments" element={<AppointmentsView />} />
-            <Route path="consultation" element={<ConsultationWorkspace />} />
-            <Route path="emergency" element={<EmergencyView />} />
-            <Route path="ipd" element={<IPDView />} />
-            <Route path="nursing" element={<NursingStation />} />
-            <Route path="pharmacy" element={<PharmacyView />} />
-            <Route path="laboratory" element={<LaboratoryView />} />
-            <Route path="radiology" element={<RadiologyView />} />
-            <Route path="billing" element={<BillingView />} />
-            <Route path="insurance" element={<InsuranceView />} />
-            <Route path="inventory" element={<InventoryView />} />
-            <Route path="blood-bank" element={<BloodBankView />} />
-            <Route path="ot" element={<OTView />} />
-            <Route path="housekeeping" element={<HousekeepingView />} />
-            <Route path="reports" element={<ReportsView />} />
-            <Route path="patient-portal" element={<PatientPortalView />} />
-            <Route path="admin" element={<AdminView />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/patients" element={<PatientList />} />
+            <Route path="/appointments" element={<AppointmentsView />} />
+            <Route path="/consultation" element={<ConsultationWorkspace />} />
+            <Route path="/emergency" element={<EmergencyView />} />
+            <Route path="/ipd" element={<IPDView />} />
+            <Route path="/nursing" element={<NursingStation />} />
+            <Route path="/pharmacy" element={<PharmacyView />} />
+            <Route path="/laboratory" element={<LaboratoryView />} />
+            <Route path="/radiology" element={<RadiologyView />} />
+            <Route path="/billing" element={<BillingView />} />
+            <Route path="/insurance" element={<InsuranceView />} />
+            <Route path="/inventory" element={<InventoryView />} />
+            <Route path="/blood-bank" element={<BloodBankView />} />
+            <Route path="/ot" element={<OTView />} />
+            <Route path="/housekeeping" element={<HousekeepingView />} />
+            <Route path="/reports" element={<ReportsView />} />
+            <Route path="/patient-portal" element={<PatientPortalView />} />
+            <Route path="/admin" element={<AdminView />} />
           </Route>
 
-          <Route path="*" element={<RoleHomeRedirect />} />
+          {/* Catch-all Wildcard Route */}
+          <Route path="*" element={<RouteFallback />} />
         </Routes>
       </Router>
     </AuthProvider>
