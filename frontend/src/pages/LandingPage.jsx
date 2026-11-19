@@ -65,7 +65,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 09:30 AM - 01:30 PM',
       fee: '₹800',
       room: 'OPD Suite 102',
-      image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+      image: '/doctors/dr-arvind.jpg',
       rating: 4.9
     },
     {
@@ -78,7 +78,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 10:00 AM - 02:00 PM',
       fee: '₹500',
       room: 'OPD Suite 105',
-      image: 'https://images.unsplash.com/photo-1594824813589-9815159048a9?auto=format&fit=crop&w=600&q=80',
+      image: '/doctors/dr-ananya.jpg',
       rating: 4.8
     },
     {
@@ -91,7 +91,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon, Wed, Fri: 11:00 AM - 04:00 PM',
       fee: '₹750',
       room: 'OPD Suite 204',
-      image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
+      image: '/doctors/dr-vikram.jpg',
       rating: 4.9
     },
     {
@@ -104,7 +104,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 09:00 AM - 01:00 PM',
       fee: '₹600',
       room: 'Pediatric Care Block 3',
-      image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
+      image: '/doctors/dr-meenakshi.jpg',
       rating: 4.9
     }
   ];
@@ -618,6 +618,10 @@ export const LandingPage = () => {
                     <img 
                       src={doc.image} 
                       alt={doc.name} 
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/doctors/dr-arvind.jpg';
+                      }}
                       className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold flex items-center space-x-1">
