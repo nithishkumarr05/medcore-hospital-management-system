@@ -65,7 +65,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 09:30 AM - 01:30 PM',
       fee: '₹800',
       room: 'OPD Suite 102',
-      image: '/doctors/dr-arvind.jpg',
+      image: '/doctors/dr-arvind.jpg?v=2',
       rating: 4.9
     },
     {
