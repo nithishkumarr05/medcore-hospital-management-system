@@ -22,8 +22,8 @@ import { useAuth, ROLE_DASHBOARD_ROUTES } from '../contexts/AuthContext';
 import api from '../services/api';
 
 export const Login = () => {
-  const [loginIdentifier, setLoginIdentifier] = useState('dr.sharma');
-  const [password, setPassword] = useState('password123');
+  const [loginIdentifier, setLoginIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -386,7 +386,7 @@ export const Login = () => {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">Hospital Staff Account Directory</h3>
-                  <p className="text-xs text-slate-500">All 12 role accounts (Password: <code className="font-mono font-bold text-teal-600">password123</code>)</p>
+                  <p className="text-xs text-slate-500">All 12 role accounts and login identifiers</p>
                 </div>
               </div>
               <button
@@ -420,12 +420,11 @@ export const Login = () => {
                           type="button"
                           onClick={() => {
                             setLoginIdentifier(acc.loginId);
-                            setPassword('password123');
                             setShowAccountGuide(false);
                           }}
                           className="px-2.5 py-1 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 text-teal-700 dark:text-teal-300 rounded-lg font-bold text-[10px] transition cursor-pointer"
                         >
-                          Use Credentials
+                          Select ID
                         </button>
                       </td>
                     </tr>
