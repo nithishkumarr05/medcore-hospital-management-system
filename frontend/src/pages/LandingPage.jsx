@@ -199,83 +199,98 @@ export const LandingPage = () => {
       </div>
 
       {/* 2. MAIN NAVBAR */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-3 lg:gap-6">
           
           {/* Logo & Brand */}
-          <Link to="/" className="flex items-center space-x-3 group">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-teal-600/30 group-hover:scale-105 transition-transform">
-              <Hospital className="w-6 h-6" />
+          <Link to="/" className="flex items-center space-x-2.5 shrink-0 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-teal-600/30 group-hover:scale-105 transition-transform shrink-0">
+              <Hospital className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center">
-                Groww<span className="text-teal-600">Park</span>
-                <span className="ml-1.5 text-[10px] font-bold text-teal-700 bg-teal-50 dark:bg-teal-950/80 px-2 py-0.5 rounded-full border border-teal-200 dark:border-teal-800">
+            <div className="leading-tight">
+              <div className="flex items-center space-x-1.5">
+                <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                  Groww<span className="text-teal-600">Park</span>
+                </span>
+                <span className="text-[9px] font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/80 px-1.5 py-0.5 rounded-full border border-teal-200 dark:border-teal-800 whitespace-nowrap">
                   HEALTHCARE
                 </span>
-              </span>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              </div>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap hidden sm:block">
                 Multi-Specialty Super Hospital
               </p>
             </div>
           </Link>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center space-x-8 text-sm font-bold text-slate-600 dark:text-slate-300">
-            <a href="#specialties" className="hover:text-teal-600 dark:hover:text-teal-400 transition">
+          {/* Desktop Nav Links (Clean Single-Line Presentation) */}
+          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-3 text-xs xl:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <a 
+              href="#specialties" 
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/60 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+            >
               Specialties
             </a>
-            <a href="#doctors" className="hover:text-teal-600 dark:hover:text-teal-400 transition">
+            <a 
+              href="#doctors" 
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/60 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+            >
               Find a Doctor
             </a>
-            <a href="#infrastructure" className="hover:text-teal-600 dark:hover:text-teal-400 transition">
+            <a 
+              href="#infrastructure" 
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/60 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+            >
               Technology & Beds
             </a>
-            <a href="#contact" className="hover:text-teal-600 dark:hover:text-teal-400 transition">
+            <a 
+              href="#contact" 
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/60 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+            >
               Campus & Contact
             </a>
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="flex items-center space-x-3">
+          {/* Right Action Buttons (Always Strict Single Line & Attractive) */}
+          <div className="flex items-center space-x-2 xl:space-x-2.5 shrink-0">
             {/* Emergency 24x7 Pill */}
             <a 
               href="tel:+918045678900"
-              className="hidden sm:flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-xs hover:bg-rose-100 transition shadow-xs"
+              className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-xs whitespace-nowrap shrink-0 hover:bg-rose-100 transition shadow-xs"
+              title="Immediate Trauma & Ambulance Dispatch"
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
               </span>
-              <PhoneCall className="w-3.5 h-3.5" />
-              <span>24x7 Emergency</span>
+              <PhoneCall className="w-3.5 h-3.5 text-rose-500" />
+              <span className="whitespace-nowrap">24x7 Emergency</span>
             </a>
 
             {/* Patient Portal */}
             <Link
               to="/patient-portal"
-              className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-800 dark:text-slate-200 font-bold text-xs transition shadow-xs flex items-center space-x-1.5"
+              className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs whitespace-nowrap shrink-0 transition shadow-xs flex items-center space-x-1.5"
             >
               <User className="w-3.5 h-3.5 text-teal-600" />
-              <span>Patient Portal</span>
+              <span className="whitespace-nowrap">Patient Portal</span>
             </Link>
 
             {/* Staff / Doctor Login or Dashboard Button */}
             {isAuthenticated ? (
               <button
                 onClick={() => navigate(getRoleDefaultRoute(user?.role))}
-                className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition shadow-md shadow-teal-600/30 flex items-center space-x-1.5 cursor-pointer"
+                className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs whitespace-nowrap shrink-0 transition shadow-md shadow-teal-600/25 flex items-center space-x-1.5 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Go to Workspace</span>
+                <span className="whitespace-nowrap">Go to Workspace</span>
               </button>
             ) : (
               <Link
                 to="/login"
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold text-xs transition shadow-md shadow-teal-600/30 flex items-center space-x-1.5"
+                className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold text-xs whitespace-nowrap shrink-0 transition shadow-md shadow-teal-600/25 flex items-center space-x-1.5"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Staff Login</span>
+                <span className="whitespace-nowrap">Staff Login</span>
               </Link>
             )}
           </div>
