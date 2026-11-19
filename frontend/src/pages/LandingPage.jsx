@@ -443,7 +443,7 @@ export const LandingPage = () => {
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 group">
                 <img 
-                  src="/growwpark-hero.jpg" 
+                  src="/growwpark-hero.jpg?v=clean" 
                   alt="GrowwPark Healthcare Medical Campus" 
                   onError={(e) => {
                     e.currentTarget.onerror = null;
