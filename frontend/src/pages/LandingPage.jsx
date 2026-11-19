@@ -104,7 +104,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 09:00 AM - 01:00 PM',
       fee: '₹600',
       room: 'Pediatric Care Block 3',
-      image: '/doctors/dr-meenakshi.jpg?v=2',
+      image: '/doctors/ab3.jpg',
       rating: 4.9
     }
   ];
@@ -727,9 +727,13 @@ export const LandingPage = () => {
           <div className="lg:col-span-6">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
               <img 
-                src="/hospital-bg.jpg" 
-                alt="Hospital Facility" 
-                className="w-full h-[450px] object-cover"
+                src="/hospital-campus.jpg" 
+                alt="GrowwPark Central Medical Campus" 
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/hospital-atrium.jpg';
+                }}
+                className="w-full h-[450px] object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
               
