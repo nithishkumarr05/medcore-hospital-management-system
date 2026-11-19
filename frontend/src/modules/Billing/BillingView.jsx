@@ -290,7 +290,7 @@ export const BillingView = () => {
             {/* Print Header */}
             <div className="flex justify-between items-start pb-6 border-b border-slate-200">
               <div>
-                <h1 className="text-xl font-black text-teal-800">GROWWPARK MULTI-SPECIALTY SUPER HOSPITAL</h1>
+                <h1 className="text-xl font-black text-teal-800">GROWWPARK MULTI-SPECIALTY HOSPITAL</h1>
                 <p className="text-xs text-slate-600">42 Healthcare Boulevard, Koramangala, Bengaluru - 560034</p>
                 <p className="text-xs text-slate-600">GSTIN: 29AAACG1234D1Z5 | Reg: KA-MED-2026-9988</p>
               </div>

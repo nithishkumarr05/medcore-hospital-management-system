@@ -47,7 +47,7 @@ export const Navbar = ({ collapsed }) => {
         <div className="flex items-center space-x-2 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
           <Building className="w-4 h-4 text-teal-600" />
           <span className="font-semibold text-slate-800 dark:text-slate-200">
-            {user?.hospital?.name || 'GrowwPark Multi-Specialty Super Hospital'}
+            {user?.hospital?.name || 'GrowwPark Multi-Specialty Hospital'}
           </span>
           <span className="text-slate-300 dark:text-slate-600">|</span>
           <span className="text-teal-600 font-medium">Bengaluru Hub</span>
