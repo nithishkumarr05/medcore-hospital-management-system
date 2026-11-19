@@ -176,106 +176,106 @@ export const LandingPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 selection:bg-teal-500 selection:text-white">
       
-      {/* 1. TOP ANNOUNCEMENT & EMERGENCY STRIP - ULTRA SLIM */}
-      <div className="bg-slate-900 text-slate-300 text-[11px] py-1 px-4 sm:px-8 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
-          <div className="flex items-center space-x-2.5 text-[10px] font-medium">
+      {/* 1. TOP ANNOUNCEMENT & EMERGENCY STRIP */}
+      <div className="bg-slate-900 text-slate-300 text-xs py-1.5 px-4 sm:px-8 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
+          <div className="flex items-center space-x-2.5 text-[11px] font-medium">
             <span className="flex items-center text-emerald-400 font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1"></span>
-              NABH & NABL Accredited
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-1.5"></span>
+              NABH & NABL Accredited Center
             </span>
             <span className="text-slate-600 hidden md:inline">•</span>
-            <span className="hidden md:inline">ISO 9001:2015</span>
+            <span className="hidden md:inline">ISO 9001:2015 Certified</span>
             <span className="text-slate-600 hidden md:inline">•</span>
-            <span className="text-teal-400 font-semibold">Bengaluru Campus</span>
+            <span className="text-teal-400 font-semibold">Bengaluru Central Campus</span>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-3 text-xs">
             <a 
               href="tel:+918045678900" 
-              className="flex items-center space-x-1 text-rose-400 font-bold hover:text-rose-300 transition text-[10px]"
+              className="flex items-center space-x-1.5 text-rose-400 font-bold hover:text-rose-300 transition"
             >
-              <PhoneCall className="w-3 h-3 text-rose-400" />
-              <span>Ambulance: 108 / +91 80 4567 8900</span>
+              <PhoneCall className="w-3.5 h-3.5 text-rose-400" />
+              <span>Ambulance Hotline: 108 / +91 80 4567 8900</span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* 2. MAIN NAVBAR - SLENDER & COMPACT HEIGHT (h-12) */}
+      {/* 2. MAIN NAVBAR - MODERN COMFORTABLE SIZE (h-16) */}
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-all">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-12 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:gap-6">
           
           {/* Logo & Brand */}
-          <Link to="/" className="flex items-center space-x-2 shrink-0 group">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shadow-teal-600/30 group-hover:scale-105 transition-transform shrink-0">
-              <Hospital className="w-4 h-4" />
+          <Link to="/" className="flex items-center space-x-2.5 shrink-0 group">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-teal-600/30 group-hover:scale-105 transition-transform shrink-0">
+              <Hospital className="w-5 h-5" />
             </div>
             <div className="leading-tight">
               <div className="flex items-center space-x-1.5">
-                <span className="text-base font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
                   Groww<span className="text-teal-600">Park</span>
                 </span>
-                <span className="text-[8.5px] font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/80 px-1 py-0.2 rounded border border-teal-200 dark:border-teal-800 whitespace-nowrap">
+                <span className="text-[9px] font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/80 px-1.5 py-0.5 rounded-full border border-teal-200 dark:border-teal-800 whitespace-nowrap">
                   HEALTHCARE
                 </span>
               </div>
-              <p className="text-[8.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap hidden sm:block">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap hidden sm:block">
                 Multi-Specialty Hospital
               </p>
             </div>
           </Link>
 
-          {/* Desktop Nav Links (Clean, Compact & Strictly Single Line) */}
-          <nav className="hidden lg:flex items-center space-x-1 text-xs font-bold text-slate-600 dark:text-slate-300">
+          {/* Desktop Nav Links (Comfortable Font Size & Strictly Single Line) */}
+          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2 text-sm font-bold text-slate-600 dark:text-slate-300">
             <a 
               href="#specialties" 
-              className="px-2 py-0.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Specialties
             </a>
             <a 
               href="#doctors" 
-              className="px-2 py-0.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Find Doctor
             </a>
             <a 
               href="#infrastructure" 
-              className="px-2 py-0.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Facilities
             </a>
             <a 
               href="#contact" 
-              className="px-2 py-0.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Contact
             </a>
           </nav>
 
-          {/* Right Action Buttons (Always Strict Single Line & Never Clipped) */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          {/* Right Action Buttons (Well Proportioned & Never Clipped) */}
+          <div className="flex items-center space-x-2 xl:space-x-2.5 shrink-0">
             {/* Emergency 24x7 Pill */}
             <a 
               href="tel:+918045678900"
-              className="hidden sm:flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-[11px] whitespace-nowrap shrink-0 hover:bg-rose-100 transition shadow-2xs"
+              className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-xs whitespace-nowrap shrink-0 hover:bg-rose-100 transition shadow-xs"
               title="Immediate Trauma & Ambulance Dispatch"
             >
-              <span className="relative flex h-1.5 w-1.5">
+              <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-rose-500"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
               </span>
-              <PhoneCall className="w-3 h-3 text-rose-500" />
+              <PhoneCall className="w-3.5 h-3.5 text-rose-500" />
               <span className="whitespace-nowrap">24x7 Emergency</span>
             </a>
 
             {/* Patient Portal */}
             <Link
               to="/patient-portal"
-              className="px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-[11px] whitespace-nowrap shrink-0 transition shadow-2xs flex items-center space-x-1"
+              className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs whitespace-nowrap shrink-0 transition shadow-xs flex items-center space-x-1.5"
             >
-              <User className="w-3 h-3 text-teal-600" />
+              <User className="w-3.5 h-3.5 text-teal-600" />
               <span className="whitespace-nowrap">Patient Portal</span>
             </Link>
 
@@ -283,17 +283,17 @@ export const LandingPage = () => {
             {isAuthenticated ? (
               <button
                 onClick={() => navigate(getRoleDefaultRoute(user?.role))}
-                className="px-3 py-0.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-[11px] whitespace-nowrap shrink-0 transition shadow-xs flex items-center space-x-1 cursor-pointer"
+                className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs whitespace-nowrap shrink-0 transition shadow-md shadow-teal-600/25 flex items-center space-x-1.5 cursor-pointer"
               >
-                <LogIn className="w-3 h-3" />
+                <LogIn className="w-3.5 h-3.5" />
                 <span className="whitespace-nowrap">Workspace</span>
               </button>
             ) : (
               <Link
                 to="/login"
-                className="px-3 py-0.5 rounded-lg bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold text-[11px] whitespace-nowrap shrink-0 transition shadow-xs flex items-center space-x-1"
+                className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold text-xs whitespace-nowrap shrink-0 transition shadow-md shadow-teal-600/25 flex items-center space-x-1.5"
               >
-                <LogIn className="w-3 h-3" />
+                <LogIn className="w-3.5 h-3.5" />
                 <span className="whitespace-nowrap">Staff Login</span>
               </Link>
             )}
@@ -302,10 +302,10 @@ export const LandingPage = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="lg:hidden p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               aria-label="Toggle Navigation"
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
