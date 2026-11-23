@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Users, 
@@ -84,8 +84,12 @@ export const Sidebar = ({ collapsed, setCollapsed }) => {
     >
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center space-x-3 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-md shadow-teal-500/20 shrink-0">
+        <Link 
+          to="/" 
+          className="flex items-center space-x-3 overflow-hidden group cursor-pointer hover:opacity-90 transition"
+          title="Return to Hospital Landing Page"
+        >
+          <div className="w-10 h-10 rounded-xl bg-teal-600 group-hover:bg-teal-700 flex items-center justify-center text-white shadow-md shadow-teal-500/20 shrink-0 group-hover:scale-105 transition-all">
             <HospitalIcon className="w-6 h-6" />
           </div>
           {!collapsed && (
@@ -98,7 +102,7 @@ export const Sidebar = ({ collapsed, setCollapsed }) => {
               </span>
             </div>
           )}
-        </div>
+        </Link>
         <button
           onClick={() => setCollapsed(!collapsed)}
           className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"

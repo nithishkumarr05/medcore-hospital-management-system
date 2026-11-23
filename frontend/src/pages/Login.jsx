@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { 
   Hospital, 
   Lock, 
@@ -113,8 +113,12 @@ export const Login = () => {
 
       {/* Top Header */}
       <header className="relative z-10 px-6 py-2.5 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/40">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-teal-500/30">
+        <Link 
+          to="/" 
+          className="flex items-center space-x-3 group cursor-pointer hover:opacity-90 transition-opacity"
+          title="Return to Hospital Landing Page"
+        >
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-teal-500/30 group-hover:scale-105 transition-transform">
             <Hospital className="w-4 h-4" />
           </div>
           <div className="leading-tight">
@@ -125,7 +129,7 @@ export const Login = () => {
               Enterprise Hospital Management System
             </span>
           </div>
-        </div>
+        </Link>
 
         <div className="flex items-center space-x-3 text-xs font-semibold text-slate-300">
           <button
@@ -202,8 +206,12 @@ export const Login = () => {
           {/* Right Column: Clean, Professional Login Card (Strictly Zero Role Selection on Form) */}
           <div className="w-full max-w-sm sm:max-w-md bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/40 dark:border-slate-800 p-6 sm:p-7 transition-all duration-300">
             {/* Form Brand Header */}
-            <div className="text-center mb-4">
-              <div className="w-12 h-12 bg-teal-600 rounded-2xl flex items-center justify-center text-white mx-auto mb-2 shadow-lg shadow-teal-500/30">
+            <Link 
+              to="/" 
+              className="block text-center mb-4 group cursor-pointer"
+              title="Return to Hospital Landing Page"
+            >
+              <div className="w-12 h-12 bg-teal-600 group-hover:bg-teal-700 rounded-2xl flex items-center justify-center text-white mx-auto mb-2 shadow-lg shadow-teal-500/30 group-hover:scale-105 transition-all">
                 <Hospital className="w-6 h-6" />
               </div>
               <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
@@ -212,7 +220,7 @@ export const Login = () => {
               <p className="text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400 font-bold mt-0.5">
                 Enterprise Hospital Management System
               </p>
-            </div>
+            </Link>
 
             {error && (
               <div className="mb-3.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold text-center animate-in fade-in">
