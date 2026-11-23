@@ -189,16 +189,16 @@ export const AppointmentsView = () => {
       {/* Queue List Table */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[850px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4">Token #</th>
-                <th className="px-6 py-4">Patient Information</th>
-                <th className="px-6 py-4">Doctor</th>
-                <th className="px-6 py-4">Slot Time</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Fee Status</th>
-                <th className="px-6 py-4 text-right">Queue Operations</th>
+                <th className="px-6 py-4 whitespace-nowrap">Token #</th>
+                <th className="px-6 py-4 whitespace-nowrap">Patient Information</th>
+                <th className="px-6 py-4 whitespace-nowrap">Doctor</th>
+                <th className="px-6 py-4 whitespace-nowrap">Slot Time</th>
+                <th className="px-6 py-4 whitespace-nowrap">Status</th>
+                <th className="px-6 py-4 whitespace-nowrap">Fee Status</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Queue Operations</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -243,11 +243,11 @@ export const AppointmentsView = () => {
                         {appt.isPaid ? 'PAID (₹' + appt.consultationFee + ')' : 'UNPAID'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right space-x-1.5">
+                    <td className="px-6 py-4 text-right space-x-1.5 whitespace-nowrap">
                       {appt.status === 'SCHEDULED' && (
                         <button
                           onClick={() => handleStatusChange(appt._id, 'CHECKED_IN')}
-                          className="px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-[11px] font-bold transition"
+                          className="px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-[11px] font-bold transition whitespace-nowrap"
                         >
                           Check In
                         </button>
@@ -255,7 +255,7 @@ export const AppointmentsView = () => {
                       {appt.status === 'CHECKED_IN' && (
                         <button
                           onClick={() => handleStatusChange(appt._id, 'IN_CONSULTATION')}
-                          className="px-2.5 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg text-[11px] font-bold transition"
+                          className="px-2.5 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg text-[11px] font-bold transition whitespace-nowrap"
                         >
                           Call In
                         </button>
@@ -263,7 +263,7 @@ export const AppointmentsView = () => {
                       {appt.status === 'IN_CONSULTATION' && (
                         <button
                           onClick={() => handleStatusChange(appt._id, 'COMPLETED')}
-                          className="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-[11px] font-bold transition"
+                          className="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-[11px] font-bold transition whitespace-nowrap"
                         >
                           Complete
                         </button>

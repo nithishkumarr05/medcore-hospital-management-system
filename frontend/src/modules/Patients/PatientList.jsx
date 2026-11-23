@@ -184,16 +184,16 @@ export const PatientList = () => {
       {/* Patients Table */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[850px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4">Unique MRN</th>
-                <th className="px-6 py-4">Patient Name</th>
-                <th className="px-6 py-4">Age / Gender</th>
-                <th className="px-6 py-4">Blood Group</th>
-                <th className="px-6 py-4">Contact</th>
-                <th className="px-6 py-4">Allergies & Alerts</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 whitespace-nowrap">Unique MRN</th>
+                <th className="px-6 py-4 whitespace-nowrap">Patient Name</th>
+                <th className="px-6 py-4 whitespace-nowrap">Age / Gender</th>
+                <th className="px-6 py-4 whitespace-nowrap">Blood Group</th>
+                <th className="px-6 py-4 whitespace-nowrap">Contact</th>
+                <th className="px-6 py-4 whitespace-nowrap">Allergies & Alerts</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -241,10 +241,10 @@ export const PatientList = () => {
                           <span className="text-slate-400 text-[11px]">NKDA (None)</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleOpenProfile(p._id)}
-                          className="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/60 dark:text-teal-300 font-bold rounded-xl transition text-[11px]"
+                          className="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/60 dark:text-teal-300 font-bold rounded-xl transition text-[11px] shrink-0"
                         >
                           View Profile & Timeline
                         </button>

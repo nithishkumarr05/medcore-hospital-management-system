@@ -280,42 +280,42 @@ export const Dashboard = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[760px]">
             <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase tracking-wider font-semibold">
               <tr>
-                <th className="px-6 py-3.5">Token</th>
-                <th className="px-6 py-3.5">Patient Details</th>
-                <th className="px-6 py-3.5">Consultant</th>
-                <th className="px-6 py-3.5">Slot Time</th>
-                <th className="px-6 py-3.5">Type</th>
-                <th className="px-6 py-3.5">Status</th>
-                <th className="px-6 py-3.5 text-right">Action</th>
+                <th className="px-6 py-3.5 whitespace-nowrap">Token</th>
+                <th className="px-6 py-3.5 whitespace-nowrap">Patient Details</th>
+                <th className="px-6 py-3.5 whitespace-nowrap">Consultant</th>
+                <th className="px-6 py-3.5 whitespace-nowrap">Slot Time</th>
+                <th className="px-6 py-3.5 whitespace-nowrap">Type</th>
+                <th className="px-6 py-3.5 whitespace-nowrap">Status</th>
+                <th className="px-6 py-3.5 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {appointments.map((appt) => (
                 <tr key={appt._id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td className="px-6 py-4 font-black text-slate-800 dark:text-white">
+                  <td className="px-6 py-4 font-black text-slate-800 dark:text-white whitespace-nowrap">
                     #{appt.tokenNumber}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 whitespace-nowrap">
                     <p className="font-bold text-slate-900 dark:text-slate-100">
                       {appt.patient?.firstName} {appt.patient?.lastName}
                     </p>
                     <p className="text-[11px] text-teal-600 font-medium">MRN: {appt.patient?.mrn}</p>
                   </td>
-                  <td className="px-6 py-4 font-medium text-slate-700 dark:text-slate-300">
+                  <td className="px-6 py-4 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                     {appt.doctor?.name}
                   </td>
-                  <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
+                  <td className="px-6 py-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                     {appt.slotTime}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 whitespace-nowrap">
                     <span className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-[10px] font-semibold">
                       {appt.type}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
                       appt.status === 'IN_CONSULTATION' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' :
                       appt.status === 'CHECKED_IN' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300' :
@@ -325,10 +325,10 @@ export const Dashboard = () => {
                       {appt.status.replace('_', ' ')}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-6 py-4 text-right whitespace-nowrap">
                     <Link
                       to="/consultation"
-                      className="px-3 py-1.5 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 rounded-lg font-bold text-[11px] hover:bg-teal-100 transition"
+                      className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-1.5 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 rounded-lg font-bold text-xs hover:bg-teal-100 dark:hover:bg-teal-900/40 transition shadow-xs shrink-0"
                     >
                       Open Desk
                     </Link>

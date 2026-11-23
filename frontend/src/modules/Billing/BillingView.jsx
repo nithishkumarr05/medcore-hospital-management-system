@@ -122,16 +122,16 @@ export const BillingView = () => {
       {/* Invoices List Table */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[850px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4">Invoice #</th>
-                <th className="px-6 py-4">Patient Information</th>
-                <th className="px-6 py-4">Department / Module</th>
-                <th className="px-6 py-4">Bill Amount</th>
-                <th className="px-6 py-4">Balance Due</th>
-                <th className="px-6 py-4">Payment Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 whitespace-nowrap">Invoice #</th>
+                <th className="px-6 py-4 whitespace-nowrap">Patient Information</th>
+                <th className="px-6 py-4 whitespace-nowrap">Department / Module</th>
+                <th className="px-6 py-4 whitespace-nowrap">Bill Amount</th>
+                <th className="px-6 py-4 whitespace-nowrap">Balance Due</th>
+                <th className="px-6 py-4 whitespace-nowrap">Payment Status</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -175,21 +175,21 @@ export const BillingView = () => {
                         {inv.paymentStatus.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right space-x-2">
+                    <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                       {inv.balanceAmount > 0 && (
                         <button
                           onClick={() => handleOpenPay(inv)}
-                          className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition"
+                          className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition whitespace-nowrap"
                         >
                           Collect Payment
                         </button>
                       )}
                       <button
                         onClick={() => handlePrint(inv)}
-                        className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-lg text-[11px] font-bold transition inline-flex items-center"
+                        className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-lg text-[11px] font-bold transition inline-flex items-center whitespace-nowrap"
                         title="Print GST Invoice"
                       >
-                        <Printer className="w-3.5 h-3.5 mr-1" />
+                        <Printer className="w-3.5 h-3.5 mr-1 shrink-0" />
                         <span>Print Bill</span>
                       </button>
                     </td>
