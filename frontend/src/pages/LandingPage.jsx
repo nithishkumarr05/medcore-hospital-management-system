@@ -174,11 +174,11 @@ export const LandingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 selection:bg-teal-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 selection:bg-teal-500 selection:text-white w-full overflow-x-hidden">
       
       {/* 1. TOP ANNOUNCEMENT & EMERGENCY STRIP */}
-      <div className="bg-slate-950 text-slate-300 text-xs py-1.5 px-3 sm:px-6 lg:px-8 border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 text-[11px]">
+      <div className="w-full bg-slate-950 text-slate-300 text-xs py-1.5 border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center space-x-2 truncate">
             <span className="flex items-center text-emerald-400 font-bold shrink-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-1.5 shrink-0"></span>
@@ -206,8 +206,8 @@ export const LandingPage = () => {
       </div>
 
       {/* 2. MAIN NAVBAR - MODERN COMFORTABLE SIZE (h-16) & FULLY RESPONSIVE */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-all">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+      <header className="w-full sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
           
           {/* Logo & Brand */}
           <Link to="/" className="flex items-center space-x-2 sm:space-x-2.5 shrink-0 group">
@@ -229,29 +229,29 @@ export const LandingPage = () => {
             </div>
           </Link>
 
-          {/* Desktop Nav Links (Hidden below 1024px) */}
-          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2 text-sm font-bold text-slate-600 dark:text-slate-300">
+          {/* Desktop Nav Links */}
+          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2 text-xs xl:text-sm font-bold text-slate-600 dark:text-slate-300">
             <a 
               href="#specialties" 
-              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-2.5 xl:px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Specialties
             </a>
             <a 
               href="#doctors" 
-              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-2.5 xl:px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Find Doctor
             </a>
             <a 
               href="#infrastructure" 
-              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-2.5 xl:px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Facilities
             </a>
             <a 
               href="#contact" 
-              className="px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
+              className="px-2.5 xl:px-3 py-1.5 rounded-lg hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition whitespace-nowrap"
             >
               Contact
             </a>
@@ -259,10 +259,10 @@ export const LandingPage = () => {
 
           {/* Right Action Buttons */}
           <div className="flex items-center space-x-1.5 sm:space-x-2 xl:space-x-2.5 shrink-0">
-            {/* Emergency 24x7 Pill (Desktop & Tablets) */}
+            {/* Emergency 24x7 Pill (Desktop XL) */}
             <a 
               href="tel:+918045678900"
-              className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-xs whitespace-nowrap shrink-0 hover:bg-rose-100 transition shadow-xs"
+              className="hidden xl:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-xs whitespace-nowrap shrink-0 hover:bg-rose-100 transition shadow-xs"
               title="Immediate Trauma & Ambulance Dispatch"
             >
               <span className="relative flex h-2 w-2">
