@@ -104,7 +104,7 @@ export const LandingPage = () => {
       opdTimings: 'Mon - Sat: 09:00 AM - 01:00 PM',
       fee: '₹600',
       room: 'Pediatric Care Block 3',
-      image: '/doctors/ab3.jpg',
+      image: '/doctors/dr-meenakshi.jpg',
       rating: 4.9
     }
   ];
@@ -611,65 +611,65 @@ export const LandingPage = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {doctorsList.map((doc) => (
               <div 
                 key={doc.id}
-                className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition duration-300 flex flex-col justify-between"
+                className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition duration-300 flex flex-col h-full"
               >
-                <div>
-                  <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-slate-800">
-                    <img 
-                      src={doc.image} 
-                      alt={doc.name} 
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/doctors/dr-arvind.jpg';
-                      }}
-                      className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold flex items-center space-x-1">
-                      <Star className="w-3 h-3 text-amber-400 fill-current" />
-                      <span>{doc.rating}</span>
-                    </div>
-                    <div className="absolute bottom-3 left-3 px-2 py-0.5 rounded-lg bg-teal-600 text-white text-[10px] font-bold">
-                      {doc.department}
-                    </div>
+                <div className="relative h-48 shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  <img 
+                    src={doc.image} 
+                    alt={doc.name} 
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/doctors/dr-arvind.jpg';
+                    }}
+                    className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold flex items-center space-x-1">
+                    <Star className="w-3 h-3 text-amber-400 fill-current" />
+                    <span>{doc.rating}</span>
                   </div>
+                  <div className="absolute bottom-3 left-3 px-2 py-0.5 rounded-lg bg-teal-600 text-white text-[10px] font-bold">
+                    {doc.department}
+                  </div>
+                </div>
 
-                  <div className="p-5 space-y-2.5">
-                    <h3 className="font-black text-base text-slate-900 dark:text-white">
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-black text-base text-slate-900 dark:text-white truncate" title={doc.name}>
                       {doc.name}
                     </h3>
-                    <p className="text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                    <p className="text-[11px] font-semibold text-teal-600 dark:text-teal-400 mt-1 h-9 line-clamp-2 leading-snug flex items-center">
                       {doc.qualification}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 h-9 line-clamp-2 leading-snug flex items-center">
                       {doc.designation}
                     </p>
+                  </div>
 
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                    <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
                       <div className="flex items-center space-x-2">
                         <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span className="truncate">{doc.opdTimings}</span>
                       </div>
                       <div className="flex items-center justify-between font-bold text-xs pt-1">
                         <span className="text-slate-500">Consultation:</span>
-                        <span className="text-slate-900 dark:text-white">{doc.fee}</span>
+                        <span className="text-slate-900 dark:text-white text-sm font-black">{doc.fee}</span>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                <div className="p-5 pt-0">
-                  <button
-                    type="button"
-                    onClick={() => openBookingForDoctor(doc.name, doc.department)}
-                    className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition shadow-md shadow-teal-600/20 flex items-center justify-center space-x-1.5 cursor-pointer"
-                  >
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Book Consultation</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => openBookingForDoctor(doc.name, doc.department)}
+                      className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition shadow-md shadow-teal-600/20 flex items-center justify-center space-x-1.5 cursor-pointer"
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>Book Consultation</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
