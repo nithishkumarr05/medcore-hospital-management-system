@@ -1,6 +1,8 @@
 import { Medicine, PharmacyDispense } from '../models/Medicine.js';
 import { Invoice } from '../models/Invoice.js';
 import { addJob } from '../queues/queueService.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
+import { generateUniqueInvoiceNumber } from '../utils/invoiceHelper.js';
 
 const generateDispenseNumber = async () => {
   const count = await PharmacyDispense.countDocuments();
@@ -55,7 +57,7 @@ export const addBatch = async (req, res) => {
 };
 
 export const dispensePrescription = async (req, res) => {
-  const { patient, prescribedBy, items, discount = 0, paymentStatus = 'PAID' } = req.body;
+  const { patient, prescribedBy, items, discount = 0, paymentStatus = 'UNPAID' } = req.body;
   const hospital = req.hospitalId || req.body.hospital;
 
   // Validate and deduct stock from specific batches
@@ -120,8 +122,7 @@ export const dispensePrescription = async (req, res) => {
   });
 
   // Create an automated invoice for pharmacy POS
-  const invCount = await Invoice.countDocuments();
-  const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invCount + 1).padStart(4, '0')}`;
+  const invoiceNumber = await generateUniqueInvoiceNumber();
   
   const invoice = await Invoice.create({
     hospital,
@@ -154,6 +155,8 @@ export const dispensePrescription = async (req, res) => {
       }]
     } : {})
   });
+
+  emitRealtimeEvent('billing', { action: 'CREATED', invoiceId: invoice._id, invoiceNumber: invoice.invoiceNumber });
 
   res.status(201).json({
     success: true,

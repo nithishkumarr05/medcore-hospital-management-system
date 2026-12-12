@@ -12,23 +12,34 @@ import {
   X
 } from 'lucide-react';
 import api from '../../services/api';
+import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 
 export const BillingView = () => {
   const [invoices, setInvoices] = useState([]);
+  const [patients, setPatients] = useState([]);
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [showPayModal, setShowPayModal] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Payment form
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState('UPI');
   const [txnRef, setTxnRef] = useState('');
 
-  const fetchInvoices = async () => {
-    setLoading(true);
+  // Create invoice form
+  const [createForm, setCreateForm] = useState({
+    patient: '',
+    type: 'OPD',
+    description: 'OPD Consultation / Clinical Charge',
+    unitPrice: '500'
+  });
+
+  const fetchInvoices = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = {};
       if (statusFilter) params.paymentStatus = statusFilter;
@@ -41,13 +52,25 @@ export const BillingView = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  useRealtimeSync(['billing'], () => fetchInvoices(true));
 
   useEffect(() => {
     fetchInvoices();
   }, [statusFilter, typeFilter]);
+
+  useEffect(() => {
+    const fetchPatients = async () => {
+      try {
+        const { data } = await api.get('/patients?limit=50');
+        if (data.success) setPatients(data.data);
+      } catch (err) {}
+    };
+    fetchPatients();
+  }, []);
 
   const handleOpenPay = (inv) => {
     setSelectedInvoice(inv);
@@ -74,18 +97,62 @@ export const BillingView = () => {
     }
   };
 
+  const handleCreateInvoice = async (e) => {
+    e.preventDefault();
+    if (!createForm.patient) return alert('Please select a patient');
+    const unitPrice = Number(createForm.unitPrice);
+    if (!unitPrice || unitPrice <= 0) return alert('Enter a valid amount');
+
+    try {
+      const itemTypeMap = {
+        OPD: 'CONSULTATION',
+        LAB: 'LAB_TEST',
+        PHARMACY: 'MEDICINE',
+        IPD: 'BED_CHARGE',
+        EMERGENCY: 'MISC'
+      };
+      const { data } = await api.post('/billing/invoices', {
+        patient: createForm.patient,
+        type: createForm.type,
+        items: [
+          {
+            itemType: itemTypeMap[createForm.type] || 'MISC',
+            description: createForm.description,
+            quantity: 1,
+            unitPrice,
+            totalPrice: unitPrice
+          }
+        ]
+      });
+
+      if (data.success) {
+        setShowCreateModal(false);
+        setCreateForm({
+          patient: '',
+          type: 'OPD',
+          description: 'OPD Consultation / Clinical Charge',
+          unitPrice: '500'
+        });
+        fetchInvoices();
+        alert(`Unpaid invoice ${data.data.invoiceNumber} generated.`);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to create invoice');
+    }
+  };
+
   const handlePrint = (inv) => {
     setSelectedInvoice(inv);
     setShowPrintModal(true);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full min-w-0">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center space-x-2">
-            <Receipt className="w-6 h-6 text-teal-600" />
+            <Receipt className="w-6 h-6 text-teal-600 shrink-0" />
             <span>Billing, Accounts & Cashier Desk</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -93,7 +160,7 @@ export const BillingView = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -116,6 +183,15 @@ export const BillingView = () => {
             <option value="PHARMACY">Pharmacy POS</option>
             <option value="LAB">Diagnostics & Pathology</option>
           </select>
+
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="flex items-center space-x-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition whitespace-nowrap cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Create Invoice</span>
+          </button>
         </div>
       </div>
 
@@ -382,6 +458,106 @@ export const BillingView = () => {
                 <span>Print Tax Invoice</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Unpaid Invoice Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h2 className="text-base font-black text-slate-900 dark:text-white">Create New Unpaid Invoice</h2>
+                <p className="text-xs text-slate-500">Generates an UNPAID bill until payment is collected</p>
+              </div>
+              <button onClick={() => setShowCreateModal(false)} className="p-2 text-slate-400">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateInvoice} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                  Select Patient *
+                </label>
+                <select
+                  required
+                  value={createForm.patient}
+                  onChange={(e) => setCreateForm({ ...createForm, patient: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium"
+                >
+                  <option value="">-- Choose Patient --</option>
+                  {patients.map((p) => (
+                    <option key={p._id} value={p._id}>
+                      {p.mrn} - {p.firstName} {p.lastName} ({p.phone})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                    Department / Module *
+                  </label>
+                  <select
+                    value={createForm.type}
+                    onChange={(e) => setCreateForm({ ...createForm, type: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium"
+                  >
+                    <option value="OPD">OPD Consultation</option>
+                    <option value="LAB">Laboratory Test</option>
+                    <option value="PHARMACY">Pharmacy</option>
+                    <option value="IPD">IPD / Ward Charge</option>
+                    <option value="EMERGENCY">Emergency</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                    Amount (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={createForm.unitPrice}
+                    onChange={(e) => setCreateForm({ ...createForm, unitPrice: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
+                  Charge Description *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={createForm.description}
+                  onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                />
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-600/30 cursor-pointer"
+                >
+                  Generate Unpaid Bill
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

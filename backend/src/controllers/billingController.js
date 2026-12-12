@@ -1,10 +1,9 @@
+import mongoose from 'mongoose';
 import { Invoice, InsuranceClaim } from '../models/Invoice.js';
-
-const generateInvoiceNumber = async () => {
-  const count = await Invoice.countDocuments();
-  const year = new Date().getFullYear();
-  return `INV-${year}-${String(count + 1).padStart(4, '0')}`;
-};
+import { Patient } from '../models/Patient.js';
+import { Appointment } from '../models/Appointment.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
+import { createUnpaidInvoice } from '../utils/invoiceHelper.js';
 
 export const getInvoices = async (req, res) => {
   const { paymentStatus, type, patientId, search } = req.query;
@@ -13,6 +12,18 @@ export const getInvoices = async (req, res) => {
   if (paymentStatus) query.paymentStatus = paymentStatus;
   if (type) query.type = type;
   if (patientId) query.patient = patientId;
+
+  // Privacy guard: PATIENT role can only retrieve their own invoices
+  if (req.user?.role === 'PATIENT') {
+    const conditions = [];
+    if (req.user.email) conditions.push({ email: req.user.email.toLowerCase() });
+    if (req.user.phone) conditions.push({ phone: req.user.phone });
+    const myPatient = conditions.length > 0 ? await Patient.findOne({ $or: conditions }) : null;
+    if (!myPatient) {
+      return res.json({ success: true, count: 0, data: [] });
+    }
+    query.patient = myPatient._id;
+  }
 
   const invoices = await Invoice.find(query)
     .populate('patient', 'firstName lastName mrn phone email')
@@ -23,31 +34,16 @@ export const getInvoices = async (req, res) => {
 
 export const createInvoice = async (req, res) => {
   const hospital = req.hospitalId || req.body.hospital;
-  const invoiceNumber = await generateInvoiceNumber();
+  const { items, discountPercent = 0, taxPercent = 0, patient, type, referenceId } = req.body;
 
-  const { items, discountPercent = 0, taxPercent = 0, patient, type } = req.body;
-
-  const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
-  const discountAmount = (subtotal * discountPercent) / 100;
-  const taxableAmount = subtotal - discountAmount;
-  const taxAmount = (taxableAmount * taxPercent) / 100;
-  const totalAmount = taxableAmount + taxAmount;
-
-  const invoice = await Invoice.create({
+  const invoice = await createUnpaidInvoice({
     hospital,
-    invoiceNumber,
     patient,
     type: type || 'OPD',
+    referenceId,
     items,
-    subtotal,
     discountPercent,
-    discountAmount,
-    taxPercent,
-    taxAmount,
-    totalAmount,
-    paidAmount: 0,
-    balanceAmount: totalAmount,
-    paymentStatus: 'UNPAID'
+    taxPercent
   });
 
   res.status(201).json({ success: true, data: invoice });
@@ -87,6 +83,22 @@ export const collectPayment = async (req, res) => {
 
   await invoice.save();
 
+  // Sync OPD Appointment paid status when linked invoice is fully settled
+  if (
+    invoice.paymentStatus === 'PAID' &&
+    invoice.type === 'OPD' &&
+    invoice.referenceId &&
+    mongoose.Types.ObjectId.isValid(invoice.referenceId)
+  ) {
+    await Appointment.findByIdAndUpdate(invoice.referenceId, { isPaid: true });
+    emitRealtimeEvent('appointments', {
+      action: 'PAYMENT_COLLECTED',
+      appointmentId: invoice.referenceId
+    });
+  }
+
+  emitRealtimeEvent('billing', { action: 'PAYMENT_COLLECTED', invoiceId: invoice._id, paymentStatus: invoice.paymentStatus });
+
   res.json({
     success: true,
     message: `Payment of ₹${payAmount} collected successfully. Receipt #${receiptNumber}`,
@@ -120,9 +132,21 @@ export const processRefund = async (req, res) => {
   invoice.balanceAmount += refundAmt;
   if (invoice.paidAmount === 0) {
     invoice.paymentStatus = 'REFUNDED';
+    if (
+      invoice.type === 'OPD' &&
+      invoice.referenceId &&
+      mongoose.Types.ObjectId.isValid(invoice.referenceId)
+    ) {
+      await Appointment.findByIdAndUpdate(invoice.referenceId, { isPaid: false });
+      emitRealtimeEvent('appointments', {
+        action: 'REFUNDED',
+        appointmentId: invoice.referenceId
+      });
+    }
   }
 
   await invoice.save();
+  emitRealtimeEvent('billing', { action: 'REFUNDED', invoiceId: invoice._id, paymentStatus: invoice.paymentStatus });
   res.json({ success: true, message: `Refund processed. Voucher #${refundNumber}`, data: invoice });
 };
 

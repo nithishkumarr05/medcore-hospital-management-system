@@ -1,6 +1,7 @@
 import { Admission } from '../models/Admission.js';
 import { Bed } from '../models/Ward.js';
-import { Invoice } from '../models/Invoice.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
+import { createUnpaidInvoice } from '../utils/invoiceHelper.js';
 
 const generateIPDNumber = async () => {
   const count = await Admission.countDocuments();
@@ -57,6 +58,8 @@ export const createAdmission = async (req, res) => {
     currentAdmission: admission._id
   });
 
+  emitRealtimeEvent('beds', { action: 'ADMITTED', bedId: bed, admissionId: admission._id });
+
   res.status(201).json({ success: true, data: admission });
 };
 
@@ -84,6 +87,8 @@ export const transferBed = async (req, res) => {
   admission.ward = newWard;
   admission.bed = newBed;
   await admission.save();
+
+  emitRealtimeEvent('beds', { action: 'TRANSFERRED', bedId: newBed, admissionId: admission._id });
 
   res.json({ success: true, message: 'Bed transferred successfully', data: admission });
 };
@@ -159,12 +164,8 @@ export const dischargePatient = async (req, res) => {
   const bedCharges = days * bedRate;
 
   // Generate automated Final IPD Bill
-  const invoiceCount = await Invoice.countDocuments();
-  const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invoiceCount + 1).padStart(4, '0')}`;
-  
-  const invoice = await Invoice.create({
+  const invoice = await createUnpaidInvoice({
     hospital: admission.hospital,
-    invoiceNumber,
     patient: admission.patient,
     type: 'IPD',
     referenceId: admission._id.toString(),
@@ -183,17 +184,10 @@ export const dischargePatient = async (req, res) => {
         unitPrice: 500,
         totalPrice: days * 500
       }
-    ],
-    subtotal: bedCharges + (days * 500),
-    discountPercent: 0,
-    discountAmount: 0,
-    taxPercent: 0,
-    taxAmount: 0,
-    totalAmount: bedCharges + (days * 500),
-    paidAmount: 0,
-    balanceAmount: bedCharges + (days * 500),
-    paymentStatus: 'UNPAID'
+    ]
   });
+
+  emitRealtimeEvent('beds', { action: 'DISCHARGED', bedId: admission.bed, admissionId: admission._id });
 
   res.json({
     success: true,

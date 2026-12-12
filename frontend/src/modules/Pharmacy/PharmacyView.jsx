@@ -26,6 +26,7 @@ export const PharmacyView = () => {
   const [selectedPatient, setSelectedPatient] = useState('');
   const [cartItems, setCartItems] = useState([]);
   const [discount, setDiscount] = useState(0);
+  const [paymentMode, setPaymentMode] = useState('UNPAID');
   const [showAddMedModal, setShowAddMedModal] = useState(false);
 
   // New Medicine Form State
@@ -121,7 +122,7 @@ export const PharmacyView = () => {
           quantity: c.quantity
         })),
         discount: Number(discount),
-        paymentStatus: 'PAID'
+        paymentStatus: paymentMode
       };
 
       const { data } = await api.post('/pharmacy/dispense', payload);
@@ -379,13 +380,27 @@ export const PharmacyView = () => {
               </div>
             </div>
 
+            <div>
+              <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                Billing Settlement Option
+              </label>
+              <select
+                value={paymentMode}
+                onChange={(e) => setPaymentMode(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none"
+              >
+                <option value="UNPAID">Send to Billing Desk (UNPAID)</option>
+                <option value="PAID">Collect Cash Immediately (PAID)</option>
+              </select>
+            </div>
+
             <button
               onClick={handleDispenseSubmit}
               disabled={cartItems.length === 0}
               className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-bold rounded-2xl text-xs transition shadow-lg shadow-teal-600/30 flex items-center justify-center space-x-2"
             >
               <CheckCircle className="w-4 h-4" />
-              <span>Complete Sale & Deduct Stock</span>
+              <span>{paymentMode === 'UNPAID' ? 'Dispense & Generate Unpaid Bill' : 'Complete Sale & Deduct Stock'}</span>
             </button>
           </div>
         </div>

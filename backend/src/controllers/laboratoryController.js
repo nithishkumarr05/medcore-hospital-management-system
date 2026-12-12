@@ -1,4 +1,6 @@
 import { LabTest, LabOrder } from '../models/LabTest.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
+import { createUnpaidInvoice } from '../utils/invoiceHelper.js';
 
 const generateLabOrderNumber = async () => {
   const count = await LabOrder.countDocuments();
@@ -42,15 +44,50 @@ export const getLabOrders = async (req, res) => {
 export const createLabOrder = async (req, res) => {
   const orderNumber = await generateLabOrderNumber();
   const barcode = `BAR-${Date.now().toString().slice(-6)}`;
+  const hospital = req.hospitalId || req.body.hospital;
 
   const order = await LabOrder.create({
     ...req.body,
-    hospital: req.hospitalId || req.body.hospital,
+    hospital,
     doctor: req.user._id,
     orderNumber,
     barcode,
     overallStatus: 'ORDERED'
   });
+
+  // Auto-generate UNPAID Lab Invoice if tests have pricing
+  if (Array.isArray(req.body.tests) && req.body.tests.length > 0) {
+    const testIds = req.body.tests.map(t => t.test).filter(Boolean);
+    const catalogTests = testIds.length > 0 ? await LabTest.find({ _id: { $in: testIds } }).lean() : [];
+    const catalogMap = new Map(catalogTests.map(ct => [ct._id.toString(), ct]));
+
+    const invoiceItems = req.body.tests
+      .map((t) => {
+        const cat = t.test ? catalogMap.get(t.test.toString()) : null;
+        const unitPrice = Number(t.price ?? cat?.price ?? 0);
+        if (unitPrice <= 0) return null;
+        return {
+          itemType: 'LAB_TEST',
+          description: t.testName || cat?.name || 'Laboratory Investigation',
+          quantity: 1,
+          unitPrice,
+          totalPrice: unitPrice
+        };
+      })
+      .filter(Boolean);
+
+    if (invoiceItems.length > 0) {
+      await createUnpaidInvoice({
+        hospital,
+        patient: req.body.patient,
+        type: 'LAB',
+        referenceId: order._id.toString(),
+        items: invoiceItems
+      });
+    }
+  }
+
+  emitRealtimeEvent('laboratory', { action: 'CREATED', orderNumber: order.orderNumber });
 
   res.status(201).json({ success: true, data: order });
 };
@@ -68,6 +105,7 @@ export const collectSample = async (req, res) => {
   });
 
   await order.save();
+  emitRealtimeEvent('laboratory', { action: 'COLLECTED', orderId: order._id });
   res.json({ success: true, message: 'Sample collected and barcode assigned.', data: order });
 };
 
@@ -85,6 +123,7 @@ export const enterResults = async (req, res) => {
 
   order.overallStatus = 'PROCESSING';
   await order.save();
+  emitRealtimeEvent('laboratory', { action: 'RESULT_ENTERED', orderId: order._id });
   res.json({ success: true, data: order });
 };
 
@@ -102,5 +141,6 @@ export const verifyReport = async (req, res) => {
   });
 
   await order.save();
+  emitRealtimeEvent('laboratory', { action: 'VERIFIED', orderId: order._id });
   res.json({ success: true, message: 'Laboratory report verified and released.', data: order });
 };

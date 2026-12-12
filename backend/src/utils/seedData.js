@@ -31,8 +31,8 @@ export const seedDatabase = async () => {
 
     // 1. Hospital Organization
     const hospital = await Hospital.create({
-      name: 'GrowwPark Multi-Specialty Super Hospital',
-      code: 'GPH-CENTRAL',
+      name: 'MedCore Multi-Specialty Super Hospital',
+      code: 'MC-CENTRAL',
       email: 'contact@growwpark.com',
       phone: '+91 80 4567 8900',
       address: {
@@ -51,8 +51,8 @@ export const seedDatabase = async () => {
     // 2. Branch
     const branch = await Branch.create({
       hospital: hospital._id,
-      name: 'GrowwPark Central Hospital Campus',
-      code: 'GPH-C1',
+      name: 'MedCore Central Hospital Campus',
+      code: 'MC-C1',
       address: hospital.address,
       phone: hospital.phone,
       isMainBranch: true
@@ -399,7 +399,7 @@ export const seedDatabase = async () => {
       status: 'IN_CONSULTATION',
       reason: 'Chest discomfort and routine cardiac review',
       consultationFee: 800,
-      isPaid: true
+      isPaid: false
     });
 
     const appt2 = await Appointment.create({
@@ -414,7 +414,7 @@ export const seedDatabase = async () => {
       status: 'CHECKED_IN',
       reason: 'High grade fever with persistent chills',
       consultationFee: 500,
-      isPaid: true
+      isPaid: false
     });
 
     const appt3 = await Appointment.create({
@@ -749,12 +749,13 @@ export const seedDatabase = async () => {
       followUpDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
     });
 
-    // 14. Billing Invoices & Collections
+    // 14. Billing Invoices & Collections (Start UNPAID until payment is collected)
     await Invoice.create({
       hospital: hospital._id,
       invoiceNumber: 'INV-2026-0001',
       patient: patient1._id,
       type: 'OPD',
+      referenceId: appt1._id.toString(),
       items: [
         {
           itemType: 'CONSULTATION',
@@ -766,19 +767,10 @@ export const seedDatabase = async () => {
       ],
       subtotal: 800,
       totalAmount: 800,
-      paidAmount: 800,
-      balanceAmount: 0,
-      paymentStatus: 'PAID',
-      payments: [
-        {
-          receiptNumber: 'REC-901101',
-          amount: 800,
-          paymentMethod: 'UPI',
-          transactionRef: 'UPI/2026/889911',
-          paidAt: today,
-          receivedBy: users.find(u => u.role === 'BILLING_CASHIER')._id
-        }
-      ]
+      paidAmount: 0,
+      balanceAmount: 800,
+      paymentStatus: 'UNPAID',
+      payments: []
     });
 
     await Invoice.create({
@@ -804,18 +796,10 @@ export const seedDatabase = async () => {
       ],
       subtotal: 2050,
       totalAmount: 2050,
-      paidAmount: 2050,
-      balanceAmount: 0,
-      paymentStatus: 'PAID',
-      payments: [
-        {
-          receiptNumber: 'REC-901102',
-          amount: 2050,
-          paymentMethod: 'CREDIT_CARD',
-          paidAt: today,
-          receivedBy: users.find(u => u.role === 'BILLING_CASHIER')._id
-        }
-      ]
+      paidAmount: 0,
+      balanceAmount: 2050,
+      paymentStatus: 'UNPAID',
+      payments: []
     });
 
     // 15. Blood Bank Inventory
