@@ -122,31 +122,31 @@ export const PatientList = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6 w-full min-w-0">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center space-x-2">
-            <Users className="w-6 h-6 text-teal-600" />
-            <span>Master Patient Index (MPI)</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center space-x-2">
+            <Users className="w-5 h-5 sm:w-6 sm:h-6 text-teal-600 shrink-0" />
+            <span className="truncate">Master Patient Index (MPI)</span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Enterprise longitudinal patient directory, demographics, and clinical timelines
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition self-start"
+          className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 shrink-0" />
           <span>New Patient Registration</span>
         </button>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
-        <form onSubmit={handleSearchSubmit} className="relative w-full md:w-96">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+      <div className="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+        <form onSubmit={handleSearchSubmit} className="relative w-full md:flex-1 md:max-w-md min-w-0">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           <input
             type="text"
             placeholder="Search by MRN, Name, Phone, Aadhaar..."
@@ -156,11 +156,11 @@ export const PatientList = () => {
           />
         </form>
 
-        <div className="flex items-center space-x-3 w-full md:w-auto">
+        <div className="flex items-center gap-2 sm:gap-3 w-full md:w-auto shrink-0">
           <select
             value={bloodGroup}
             onChange={(e) => setBloodGroup(e.target.value)}
-            className="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-medium focus:outline-none"
+            className="flex-1 md:flex-initial px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-medium focus:outline-none min-w-0"
           >
             <option value="">All Blood Groups</option>
             <option value="A+">A+</option>
@@ -174,7 +174,7 @@ export const PatientList = () => {
           </select>
           <button
             onClick={fetchPatients}
-            className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-200 transition"
+            className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap shrink-0 cursor-pointer"
           >
             Filter
           </button>
@@ -182,18 +182,18 @@ export const PatientList = () => {
       </div>
 
       {/* Patients Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs min-w-[850px]">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden w-full">
+        <div className="overflow-x-auto w-full">
+          <table className="w-full text-left text-xs min-w-[780px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4 whitespace-nowrap">Unique MRN</th>
-                <th className="px-6 py-4 whitespace-nowrap">Patient Name</th>
-                <th className="px-6 py-4 whitespace-nowrap">Age / Gender</th>
-                <th className="px-6 py-4 whitespace-nowrap">Blood Group</th>
-                <th className="px-6 py-4 whitespace-nowrap">Contact</th>
-                <th className="px-6 py-4 whitespace-nowrap">Allergies & Alerts</th>
-                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
+                <th className="px-4 py-3.5 xl:px-5 whitespace-nowrap">Unique MRN</th>
+                <th className="px-4 py-3.5 xl:px-5 whitespace-nowrap">Patient Name</th>
+                <th className="px-4 py-3.5 xl:px-5 whitespace-nowrap">Age / Gender</th>
+                <th className="px-4 py-3.5 xl:px-5 whitespace-nowrap">Blood Group</th>
+                <th className="px-4 py-3.5 xl:px-5 whitespace-nowrap">Contact</th>
+                <th className="px-4 py-3.5 xl:px-5 whitespace-nowrap">Allergies & Alerts</th>
+                <th className="px-4 py-3.5 xl:px-5 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -210,41 +210,41 @@ export const PatientList = () => {
                   const age = p.dateOfBirth ? Math.floor((new Date() - new Date(p.dateOfBirth)) / (365.25 * 24 * 60 * 60 * 1000)) : '-';
                   return (
                     <tr key={p._id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                      <td className="px-6 py-4 font-black text-teal-700 dark:text-teal-400">
+                      <td className="px-4 py-3.5 xl:px-5 font-black text-teal-700 dark:text-teal-400 whitespace-nowrap">
                         {p.mrn}
                       </td>
-                      <td className="px-6 py-4">
-                        <p className="font-bold text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3.5 xl:px-5">
+                        <p className="font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           {p.firstName} {p.lastName}
                         </p>
-                        <p className="text-[11px] text-slate-400">{p.nationalIdNumber || 'Aadhaar Verified'}</p>
+                        <p className="text-[11px] text-slate-400 whitespace-nowrap">{p.nationalIdNumber || 'Aadhaar Verified'}</p>
                       </td>
-                      <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3.5 xl:px-5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {age} yrs / {p.gender}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5 xl:px-5 whitespace-nowrap">
                         <span className="px-2.5 py-1 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-bold rounded-lg text-[11px]">
                           {p.bloodGroup}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
-                        <p className="font-semibold text-slate-800 dark:text-slate-200">{p.phone}</p>
-                        <p className="text-[10px] text-slate-400">{p.email || 'No email'}</p>
+                      <td className="px-4 py-3.5 xl:px-5 text-slate-600 dark:text-slate-400">
+                        <p className="font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">{p.phone}</p>
+                        <p className="text-[10px] text-slate-400 truncate max-w-[180px]">{p.email || 'No email'}</p>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5 xl:px-5 whitespace-nowrap">
                         {p.allergies && p.allergies.length > 0 ? (
-                          <span className="px-2 py-1 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 rounded text-[10px] font-bold flex items-center w-max">
-                            <ShieldAlert className="w-3 h-3 mr-1" />
+                          <span className="px-2 py-1 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 rounded text-[10px] font-bold inline-flex items-center">
+                            <ShieldAlert className="w-3 h-3 mr-1 shrink-0" />
                             {p.allergies[0].allergen}
                           </span>
                         ) : (
                           <span className="text-slate-400 text-[11px]">NKDA (None)</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <td className="px-4 py-3.5 xl:px-5 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleOpenProfile(p._id)}
-                          className="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/60 dark:text-teal-300 font-bold rounded-xl transition text-[11px] shrink-0"
+                          className="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/60 dark:text-teal-300 font-bold rounded-xl transition text-[11px] shrink-0 cursor-pointer"
                         >
                           View Profile & Timeline
                         </button>
@@ -282,7 +282,7 @@ export const PatientList = () => {
               </div>
 
               {/* Patient Core Summary */}
-              <div className="grid grid-cols-3 gap-3 my-4 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-4 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl text-xs">
                 <div>
                   <span className="text-slate-400 block text-[10px]">Gender / Blood</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200">
@@ -401,7 +401,7 @@ export const PatientList = () => {
             )}
 
             <form onSubmit={handleCreatePatient} className="space-y-4 mt-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
                     First Name *
@@ -428,7 +428,7 @@ export const PatientList = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
                     Date of Birth *
@@ -477,7 +477,7 @@ export const PatientList = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
                     Primary Phone *
@@ -505,7 +505,7 @@ export const PatientList = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
                     Emergency Contact Name

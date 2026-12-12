@@ -9,12 +9,13 @@ import {
   Shield, 
   Building,
   CheckCheck,
-  UserCheck
+  UserCheck,
+  Menu
 } from 'lucide-react';
 import { useAuth, ROLES } from '../contexts/AuthContext';
 import api from '../services/api';
 
-export const Navbar = ({ collapsed }) => {
+export const Navbar = ({ collapsed, onOpenMobileMenu = () => {} }) => {
   const { user, role, logout, darkMode, toggleDarkMode } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifMenu, setShowNotifMenu] = useState(false);
@@ -38,27 +39,36 @@ export const Navbar = ({ collapsed }) => {
 
   return (
     <header
-      className={`fixed top-0 right-0 z-20 h-16 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-6 ${
-        collapsed ? 'left-20' : 'left-64'
+      className={`fixed top-0 right-0 left-0 z-20 h-16 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 ${
+        collapsed ? 'lg:left-20' : 'lg:left-64'
       }`}
     >
-      {/* Hospital Campus Context */}
-      <div className="flex items-center space-x-3">
-        <div className="flex items-center space-x-2 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
-          <Building className="w-4 h-4 text-teal-600" />
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
+      {/* Left: Mobile Menu Toggle + Hospital Campus Context */}
+      <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0"
+          aria-label="Open navigation menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <div className="flex items-center space-x-2 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 rounded-lg min-w-0">
+          <Building className="w-4 h-4 text-teal-600 shrink-0" />
+          <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[130px] sm:max-w-[220px] xl:max-w-none">
             {user?.hospital?.name || 'GrowwPark Multi-Specialty Hospital'}
           </span>
-          <span className="text-slate-300 dark:text-slate-600">|</span>
-          <span className="text-teal-600 font-medium">Bengaluru Hub</span>
+          <span className="text-slate-300 dark:text-slate-600 hidden md:inline shrink-0">|</span>
+          <span className="text-teal-600 font-medium hidden md:inline whitespace-nowrap shrink-0">Bengaluru Hub</span>
         </div>
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
         {/* Assigned System Role Badge (Display Only - No Switching Allowed) */}
-        <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl border border-teal-200/80 dark:border-teal-900/50 bg-teal-50/80 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 text-xs font-semibold shadow-xs">
-          <Shield className="w-3.5 h-3.5 text-teal-600" />
+        <div className="hidden sm:flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-teal-200/80 dark:border-teal-900/50 bg-teal-50/80 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 text-xs font-semibold shadow-xs whitespace-nowrap shrink-0">
+          <Shield className="w-3.5 h-3.5 text-teal-600 shrink-0" />
           <span>Role: <strong className="font-bold text-teal-700 dark:text-teal-300">{ROLES[role]?.label || role}</strong></span>
         </div>
 
@@ -84,7 +94,7 @@ export const Navbar = ({ collapsed }) => {
           </button>
 
           {showNotifMenu && (
-            <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-50 overflow-hidden">
+            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-50 overflow-hidden">
               <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Hospital Notifications</span>
                 <span className="text-[10px] bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 px-2 py-0.5 rounded-full font-semibold">
