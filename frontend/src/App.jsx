@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { MainLayout } from './layouts/MainLayout';
 import { LandingPage } from './pages/LandingPage';
 import { Login } from './pages/Login';
+import { TokenDisplayBoard } from './pages/TokenDisplayBoard';
 import { Dashboard } from './pages/Dashboard';
 import { PatientList } from './modules/Patients/PatientList';
 import { AppointmentsView } from './modules/Appointments/AppointmentsView';
@@ -31,15 +32,25 @@ const ProtectedRoute = ({ children }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center text-teal-400 font-bold text-sm">
-        Initializing GrowwPark HMS Enterprise Session...
+        Initializing MedCore HMS Enterprise Session...
       </div>
     );
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    const isPatientPath = typeof window !== 'undefined' && window.location.pathname.includes('patient');
+    return <Navigate to={isPatientPath ? "/login?type=patient" : "/login?type=staff"} replace />;
   }
 
+  return children;
+};
+
+// Prevents PATIENT accounts from accessing internal Hospital Staff routes
+const StaffOnlyRoute = ({ children }) => {
+  const { user } = useAuth();
+  if (user?.role === 'PATIENT') {
+    return <Navigate to="/patient-portal" replace />;
+  }
   return children;
 };
 
@@ -68,11 +79,12 @@ export default function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Hospital Website & Landing Page */}
+          {/* Public Hospital Website, Landing Page & Waiting Hall Live Token Display */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/landing" element={<LandingPage />} />
+          <Route path="/token-display" element={<TokenDisplayBoard />} />
 
-          {/* Secure Staff Login Page */}
+          {/* Secure Staff & Patient Login Page */}
           <Route 
             path="/login" 
             element={
@@ -90,25 +102,25 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/patients" element={<PatientList />} />
-            <Route path="/appointments" element={<AppointmentsView />} />
-            <Route path="/consultation" element={<ConsultationWorkspace />} />
-            <Route path="/emergency" element={<EmergencyView />} />
-            <Route path="/ipd" element={<IPDView />} />
-            <Route path="/nursing" element={<NursingStation />} />
-            <Route path="/pharmacy" element={<PharmacyView />} />
-            <Route path="/laboratory" element={<LaboratoryView />} />
-            <Route path="/radiology" element={<RadiologyView />} />
-            <Route path="/billing" element={<BillingView />} />
-            <Route path="/insurance" element={<InsuranceView />} />
-            <Route path="/inventory" element={<InventoryView />} />
-            <Route path="/blood-bank" element={<BloodBankView />} />
-            <Route path="/ot" element={<OTView />} />
-            <Route path="/housekeeping" element={<HousekeepingView />} />
-            <Route path="/reports" element={<ReportsView />} />
+            <Route path="/dashboard" element={<StaffOnlyRoute><Dashboard /></StaffOnlyRoute>} />
+            <Route path="/patients" element={<StaffOnlyRoute><PatientList /></StaffOnlyRoute>} />
+            <Route path="/appointments" element={<StaffOnlyRoute><AppointmentsView /></StaffOnlyRoute>} />
+            <Route path="/consultation" element={<StaffOnlyRoute><ConsultationWorkspace /></StaffOnlyRoute>} />
+            <Route path="/emergency" element={<StaffOnlyRoute><EmergencyView /></StaffOnlyRoute>} />
+            <Route path="/ipd" element={<StaffOnlyRoute><IPDView /></StaffOnlyRoute>} />
+            <Route path="/nursing" element={<StaffOnlyRoute><NursingStation /></StaffOnlyRoute>} />
+            <Route path="/pharmacy" element={<StaffOnlyRoute><PharmacyView /></StaffOnlyRoute>} />
+            <Route path="/laboratory" element={<StaffOnlyRoute><LaboratoryView /></StaffOnlyRoute>} />
+            <Route path="/radiology" element={<StaffOnlyRoute><RadiologyView /></StaffOnlyRoute>} />
+            <Route path="/billing" element={<StaffOnlyRoute><BillingView /></StaffOnlyRoute>} />
+            <Route path="/insurance" element={<StaffOnlyRoute><InsuranceView /></StaffOnlyRoute>} />
+            <Route path="/inventory" element={<StaffOnlyRoute><InventoryView /></StaffOnlyRoute>} />
+            <Route path="/blood-bank" element={<StaffOnlyRoute><BloodBankView /></StaffOnlyRoute>} />
+            <Route path="/ot" element={<StaffOnlyRoute><OTView /></StaffOnlyRoute>} />
+            <Route path="/housekeeping" element={<StaffOnlyRoute><HousekeepingView /></StaffOnlyRoute>} />
+            <Route path="/reports" element={<StaffOnlyRoute><ReportsView /></StaffOnlyRoute>} />
             <Route path="/patient-portal" element={<PatientPortalView />} />
-            <Route path="/admin" element={<AdminView />} />
+            <Route path="/admin" element={<StaffOnlyRoute><AdminView /></StaffOnlyRoute>} />
           </Route>
 
           {/* Catch-all Wildcard Route */}

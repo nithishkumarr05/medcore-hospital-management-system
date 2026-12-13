@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -11,9 +12,11 @@ import {
   XCircle, 
   AlertCircle,
   Volume2,
+  Tv,
   X
 } from 'lucide-react';
 import api from '../../services/api';
+import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 
 export const AppointmentsView = () => {
   const [appointments, setAppointments] = useState([]);
@@ -34,8 +37,8 @@ export const AppointmentsView = () => {
     reason: ''
   });
 
-  const fetchAppointments = async () => {
-    setLoading(true);
+  const fetchAppointments = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = {};
       if (selectedDoctor) params.doctorId = selectedDoctor;
@@ -48,9 +51,11 @@ export const AppointmentsView = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  useRealtimeSync(['appointments', 'patients'], () => fetchAppointments(true));
 
   useEffect(() => {
     fetchAppointments();
@@ -111,13 +116,24 @@ export const AppointmentsView = () => {
             Real-time OPD token flow, doctor scheduling, walk-ins, and reminders
           </p>
         </div>
-        <button
-          onClick={() => setShowBookModal(true)}
-          className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition self-start"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Book Appointment</span>
-        </button>
+        <div className="flex items-center space-x-2.5 self-start">
+          <Link
+            to="/token-display"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center space-x-2 px-4 py-2.5 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-teal-300 border border-slate-700 font-bold text-xs rounded-xl shadow-sm transition"
+          >
+            <Tv className="w-4 h-4" />
+            <span>Live Token Board</span>
+          </Link>
+          <button
+            onClick={() => setShowBookModal(true)}
+            className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Book Appointment</span>
+          </button>
+        </div>
       </div>
 
       {/* Live Token Calling Board */}

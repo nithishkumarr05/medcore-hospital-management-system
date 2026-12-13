@@ -39,7 +39,7 @@ export const Navbar = ({ collapsed, onOpenMobileMenu = () => {} }) => {
 
   return (
     <header
-      className={`fixed top-0 right-0 left-0 z-20 h-16 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 ${
+      className={`fixed top-0 right-0 left-0 z-20 h-16 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 no-print ${
         collapsed ? 'lg:left-20' : 'lg:left-64'
       }`}
     >
@@ -57,7 +57,7 @@ export const Navbar = ({ collapsed, onOpenMobileMenu = () => {} }) => {
         <div className="flex items-center space-x-2 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 rounded-lg min-w-0">
           <Building className="w-4 h-4 text-teal-600 shrink-0" />
           <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[130px] sm:max-w-[220px] xl:max-w-none">
-            {user?.hospital?.name || 'GrowwPark Multi-Specialty Hospital'}
+            {user?.hospital?.name || 'MedCore Multi-Specialty Hospital'}
           </span>
           <span className="text-slate-300 dark:text-slate-600 hidden md:inline shrink-0">|</span>
           <span className="text-teal-600 font-medium hidden md:inline whitespace-nowrap shrink-0">Bengaluru Hub</span>

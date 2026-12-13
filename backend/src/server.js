@@ -18,7 +18,7 @@ const startServer = async () => {
     // 3. Start Express Server
     app.listen(PORT, () => {
       console.log(`=======================================================`);
-      console.log(` GrowwPark Enterprise Hospital Management System (HMS)`);
+      console.log(` MedCore Enterprise Hospital Management System (HMS)`);
       console.log(` Server active on port: ${PORT}`);
       console.log(` API Endpoint: http://localhost:${PORT}/api/v1`);
       console.log(` Health Status: http://localhost:${PORT}/api/v1/health`);

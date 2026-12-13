@@ -1,4 +1,5 @@
 import { Emergency } from '../models/Emergency.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
 
 const generateEmergencyNumber = async () => {
   const count = await Emergency.countDocuments();
@@ -31,11 +32,14 @@ export const createEmergency = async (req, res) => {
     caseNumber
   });
 
+  emitRealtimeEvent('emergency', { action: 'CREATED', caseNumber: emergency.caseNumber });
+
   res.status(201).json({ success: true, data: emergency });
 };
 
 export const updateEmergency = async (req, res) => {
   const emergency = await Emergency.findByIdAndUpdate(req.params.id, req.body, { new: true });
   if (!emergency) return res.status(404).json({ success: false, message: 'Emergency case not found' });
+  emitRealtimeEvent('emergency', { action: 'UPDATED', emergencyId: emergency._id });
   res.json({ success: true, data: emergency });
 };

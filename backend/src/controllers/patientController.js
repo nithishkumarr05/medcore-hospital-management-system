@@ -3,6 +3,8 @@ import { Encounter } from '../models/Encounter.js';
 import { Admission } from '../models/Admission.js';
 import { LabOrder } from '../models/LabTest.js';
 import { Invoice } from '../models/Invoice.js';
+import { Appointment } from '../models/Appointment.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
 
 // Generate Sequential MRN e.g. GP-2026-0001
 const generateMRN = async (hospitalId) => {
@@ -11,7 +13,81 @@ const generateMRN = async (hospitalId) => {
   return `GP-${year}-${String(count + 1).padStart(4, '0')}`;
 };
 
+// Resolve the Patient record linked to an authenticated PATIENT user
+const findPatientForUser = async (user) => {
+  if (!user) return null;
+  const conditions = [];
+  if (user.email) conditions.push({ email: user.email.toLowerCase() });
+  if (user.phone) conditions.push({ phone: user.phone });
+  if (conditions.length === 0) return null;
+  return Patient.findOne({ $or: conditions });
+};
+
+// Build full longitudinal timeline for a patient
+const buildPatientTimeline = async (patientId) => {
+  const [encounters, admissions, labOrders, invoices, appointments] = await Promise.all([
+    Encounter.find({ patient: patientId }).populate('doctor', 'name specialty').sort({ encounterDate: -1 }),
+    Admission.find({ patient: patientId }).populate('ward bed admittingDoctor', 'name bedNumber specialty').sort({ admissionDate: -1 }),
+    LabOrder.find({ patient: patientId }).populate('tests.test doctor', 'name specialty').sort({ createdAt: -1 }),
+    Invoice.find({ patient: patientId }).sort({ createdAt: -1 }),
+    Appointment.find({ patient: patientId }).populate('doctor', 'name specialty').populate('department', 'name').sort({ appointmentDate: -1, tokenNumber: -1 })
+  ]);
+
+  return {
+    encounters,
+    admissions,
+    labOrders,
+    invoices,
+    appointments
+  };
+};
+
+// @desc    Get authenticated patient's own portal data & longitudinal timeline
+// @route   GET /api/v1/patients/my/portal
+export const getMyPortal = async (req, res) => {
+  let patient = null;
+
+  if (req.user.role === 'PATIENT') {
+    patient = await findPatientForUser(req.user);
+  } else if (req.query.patientId) {
+    patient = await Patient.findById(req.query.patientId);
+  } else {
+    // Admin/Staff preview fallback
+    const query = req.hospitalId ? { hospital: req.hospitalId } : {};
+    patient = await Patient.findOne(query).sort({ createdAt: 1 });
+  }
+
+  if (!patient) {
+    return res.status(404).json({
+      success: false,
+      message: 'No patient profile linked to this account.'
+    });
+  }
+
+  const timeline = await buildPatientTimeline(patient._id);
+
+  res.json({
+    success: true,
+    data: {
+      patient,
+      timeline
+    }
+  });
+};
+
 export const getPatients = async (req, res) => {
+  // Privacy guard: PATIENT role can only retrieve their own record
+  if (req.user?.role === 'PATIENT') {
+    const myPatient = await findPatientForUser(req.user);
+    return res.json({
+      success: true,
+      total: myPatient ? 1 : 0,
+      page: 1,
+      pages: 1,
+      data: myPatient ? [myPatient] : []
+    });
+  }
+
   const { search, bloodGroup, limit = 50, page = 1 } = req.query;
   const query = {};
   if (req.hospitalId) query.hospital = req.hospitalId;
@@ -51,24 +127,25 @@ export const getPatientById = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Patient record not found' });
   }
 
-  // Aggregate Longitudinal Patient Timeline
-  const [encounters, admissions, labOrders, invoices] = await Promise.all([
-    Encounter.find({ patient: patient._id }).populate('doctor', 'name specialty').sort({ encounterDate: -1 }),
-    Admission.find({ patient: patient._id }).populate('ward bed admittingDoctor', 'name bedNumber specialty').sort({ admissionDate: -1 }),
-    LabOrder.find({ patient: patient._id }).populate('tests.test').sort({ createdAt: -1 }),
-    Invoice.find({ patient: patient._id }).sort({ createdAt: -1 })
-  ]);
+  // Ownership check for PATIENT role
+  if (req.user?.role === 'PATIENT') {
+    const emailMatch = req.user.email && patient.email && patient.email.toLowerCase() === req.user.email.toLowerCase();
+    const phoneMatch = req.user.phone && patient.phone && patient.phone === req.user.phone;
+    if (!emailMatch && !phoneMatch) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. You can only view your own medical records.'
+      });
+    }
+  }
+
+  const timeline = await buildPatientTimeline(patient._id);
 
   res.json({
     success: true,
     data: {
       patient,
-      timeline: {
-        encounters,
-        admissions,
-        labOrders,
-        invoices
-      }
+      timeline
     }
   });
 };
@@ -100,6 +177,8 @@ export const createPatient = async (req, res) => {
     registeredBy: req.user?._id
   });
 
+  emitRealtimeEvent('patients', { action: 'CREATED', mrn: patient.mrn });
+
   res.status(201).json({ success: true, data: patient });
 };
 
@@ -108,5 +187,6 @@ export const updatePatient = async (req, res) => {
   if (!patient) {
     return res.status(404).json({ success: false, message: 'Patient not found' });
   }
+  emitRealtimeEvent('patients', { action: 'UPDATED', patientId: patient._id });
   res.json({ success: true, data: patient });
 };

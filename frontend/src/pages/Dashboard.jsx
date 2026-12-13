@@ -30,6 +30,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
+import { useRealtimeSync } from '../hooks/useRealtimeSync';
 
 export const Dashboard = () => {
   const { user, role } = useAuth();
@@ -50,25 +51,31 @@ export const Dashboard = () => {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [sumRes, apptRes] = await Promise.all([
-          api.get('/reports/dashboard-summary'),
-          api.get('/appointments?limit=5')
-        ]);
-        if (sumRes.data.success) {
-          setStats(sumRes.data.data);
-        }
-        if (apptRes.data.success) {
-          setAppointments(apptRes.data.data.slice(0, 5));
-        }
-      } catch (err) {
-        console.error('Failed to load dashboard:', err);
-      } finally {
-        setLoading(false);
+  const fetchData = async () => {
+    try {
+      const [sumRes, apptRes] = await Promise.all([
+        api.get('/reports/dashboard-summary'),
+        api.get('/appointments?limit=5')
+      ]);
+      if (sumRes.data.success) {
+        setStats(sumRes.data.data);
       }
-    };
+      if (apptRes.data.success) {
+        setAppointments(apptRes.data.data.slice(0, 5));
+      }
+    } catch (err) {
+      console.error('Failed to load dashboard:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useRealtimeSync(
+    ['appointments', 'beds', 'patients', 'billing', 'emergency', 'laboratory', 'consultations'],
+    fetchData
+  );
+
+  useEffect(() => {
     fetchData();
   }, []);
 
@@ -94,7 +101,7 @@ export const Dashboard = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-teal-700 to-teal-900 rounded-3xl p-6 text-white shadow-xl shadow-teal-900/10">
         <div>
           <span className="text-xs uppercase font-bold tracking-widest text-teal-200">
-            GrowwPark Command Center
+            MedCore Command Center
           </span>
           <h1 className="text-2xl font-bold mt-1">
             Welcome back, {user?.name || 'Healthcare Practitioner'}

@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import api from '../../services/api';
+import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 
 export const LaboratoryView = () => {
   const [labOrders, setLabOrders] = useState([]);
@@ -24,8 +25,8 @@ export const LaboratoryView = () => {
   // Result entry state
   const [resultValues, setResultValues] = useState({});
 
-  const fetchOrders = async () => {
-    setLoading(true);
+  const fetchOrders = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = {};
       if (statusFilter) params.status = statusFilter;
@@ -40,9 +41,11 @@ export const LaboratoryView = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  useRealtimeSync(['laboratory'], () => fetchOrders(true));
 
   useEffect(() => {
     fetchOrders();

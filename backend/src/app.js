@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import compression from 'compression';
 import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
+import { sseStreamHandler } from './utils/eventBus.js';
 
 // Route imports
 import authRoutes from './routes/authRoutes.js';
@@ -36,7 +37,14 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-hospital-id']
 }));
-app.use(compression());
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path.includes('/events/stream')) {
+      return false;
+    }
+    return compression.filter(req, res);
+  }
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -44,11 +52,14 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
+// Real-time Server-Sent Events (SSE) stream
+app.get('/api/v1/events/stream', sseStreamHandler);
+
 // Health check endpoint
 app.get('/api/v1/health', (req, res) => {
   res.json({
     status: 'ONLINE',
-    system: 'GrowwPark Enterprise Hospital Management System',
+    system: 'MedCore Enterprise Hospital Management System',
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
     version: '1.0.0-enterprise'

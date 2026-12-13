@@ -32,6 +32,7 @@ import {
   Menu
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import api from '../services/api';
 
 export const LandingPage = () => {
   const { isAuthenticated, user, getRoleDefaultRoute } = useAuth();
@@ -45,6 +46,8 @@ export const LandingPage = () => {
   const [selectedDoctor, setSelectedDoctor] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('Cardiology');
   const [bookingSuccess, setBookingSuccess] = useState(null);
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState('');
   const [bookingForm, setBookingForm] = useState({
     patientName: '',
     phone: '',
@@ -154,22 +157,44 @@ export const LandingPage = () => {
     }
   ];
 
-  const handleBookingSubmit = (e) => {
+  const handleBookingSubmit = async (e) => {
     e.preventDefault();
-    const tokenNumber = Math.floor(100 + Math.random() * 900);
-    setBookingSuccess({
-      token: `OPD-TK-${tokenNumber}`,
-      doctor: selectedDoctor || 'Dr. Arvind Sharma (Cardiology)',
-      date: bookingForm.date,
-      slot: bookingForm.slot,
-      patientName: bookingForm.patientName
-    });
+    setBookingError('');
+    setBookingLoading(true);
+    try {
+      const { data } = await api.post('/appointments/public/book', {
+        patientName: bookingForm.patientName,
+        phone: bookingForm.phone,
+        email: bookingForm.email,
+        doctorName: selectedDoctor,
+        department: selectedDepartment,
+        appointmentDate: bookingForm.date,
+        slotTime: bookingForm.slot,
+        reason: bookingForm.reason
+      });
+
+      if (data.success) {
+        setBookingSuccess({
+          token: `#${data.data.tokenNumber}`,
+          mrn: data.data.mrn,
+          doctor: `${data.data.doctorName} (${data.data.specialty})`,
+          date: new Date(data.data.appointmentDate).toLocaleDateString(),
+          slot: data.data.slotTime,
+          patientName: data.data.patientName
+        });
+      }
+    } catch (err) {
+      setBookingError(err.response?.data?.message || 'Unable to confirm booking. Please check your details and try again.');
+    } finally {
+      setBookingLoading(false);
+    }
   };
 
   const openBookingForDoctor = (docName, dept) => {
     setSelectedDoctor(docName);
     setSelectedDepartment(dept);
     setBookingSuccess(null);
+    setBookingError('');
     setShowBookingModal(true);
   };
 
@@ -217,7 +242,7 @@ export const LandingPage = () => {
             <div className="leading-tight">
               <div className="flex items-center space-x-1.5">
                 <span className="text-base sm:text-lg md:text-xl font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-                  Groww<span className="text-teal-600">Park</span>
+                  Med<span className="text-teal-600">Core</span>
                 </span>
                 <span className="text-[8px] sm:text-[9px] font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/80 px-1.5 py-0.5 rounded-full border border-teal-200 dark:border-teal-800 whitespace-nowrap">
                   HEALTHCARE
@@ -255,6 +280,12 @@ export const LandingPage = () => {
             >
               Contact
             </a>
+            <Link
+              to="/token-display"
+              className="px-2.5 xl:px-3 py-1.5 rounded-lg text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition whitespace-nowrap"
+            >
+              Live Tokens
+            </Link>
           </nav>
 
           {/* Right Action Buttons */}
@@ -275,7 +306,7 @@ export const LandingPage = () => {
 
             {/* Patient Portal (Hidden on mobile < sm, visible on tablet & desktop) */}
             <Link
-              to="/patient-portal"
+              to={isAuthenticated && user?.role === 'PATIENT' ? "/patient-portal" : "/login?type=patient"}
               className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs whitespace-nowrap shrink-0 transition shadow-xs"
             >
               <User className="w-3.5 h-3.5 text-teal-600" />
@@ -293,7 +324,7 @@ export const LandingPage = () => {
               </button>
             ) : (
               <Link
-                to="/login"
+                to="/login?type=staff"
                 className="px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold text-xs whitespace-nowrap shrink-0 transition shadow-md shadow-teal-600/25 flex items-center space-x-1 sm:space-x-1.5"
               >
                 <LogIn className="w-3.5 h-3.5" />
@@ -319,7 +350,7 @@ export const LandingPage = () => {
             {/* Primary Action Buttons for Mobile */}
             <div className="grid grid-cols-2 gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
               <Link
-                to="/patient-portal"
+                to={isAuthenticated && user?.role === 'PATIENT' ? "/patient-portal" : "/login?type=patient"}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-800 dark:text-slate-200 hover:bg-slate-100 transition"
               >
@@ -389,7 +420,7 @@ export const LandingPage = () => {
               </a>
               {!isAuthenticated && (
                 <Link 
-                  to="/login"
+                  to="/login?type=staff"
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-3 py-1 bg-teal-600 text-white rounded-lg text-xs font-bold"
                 >
@@ -421,7 +452,7 @@ export const LandingPage = () => {
               </h1>
 
               <p className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                Experience world-class medical excellence at GrowwPark Hospital. 
+                Experience world-class medical excellence at MedCore Hospital. 
                 Combining premier specialist doctors, 24/7 Level-1 trauma resuscitation, 
                 robotic surgical suites, and instantaneous OPD token bookings.
               </p>
@@ -485,7 +516,7 @@ export const LandingPage = () => {
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 group">
                 <img 
                   src="/growwpark-hero.jpg?v=clean" 
-                  alt="GrowwPark Healthcare Medical Campus" 
+                  alt="MedCore Healthcare Medical Campus"  
                   onError={(e) => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = '/hospital-campus.jpg';
@@ -731,7 +762,7 @@ export const LandingPage = () => {
               Modular Theatres, Automated Labs & Smart Bed Maps
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              GrowwPark is engineered with advanced healthcare automation. From real-time digital 
+              MedCore is engineered with advanced healthcare automation. From real-time digital 
               bed tracking across General, Semi-Private, Deluxe, and ICU wards to sterile Laminar 
               Air Flow operation theatres.
             </p>
@@ -773,7 +804,7 @@ export const LandingPage = () => {
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
               <img 
                 src="/hospital-campus.jpg" 
-                alt="GrowwPark Central Medical Campus" 
+                alt="MedCore Central Medical Campus" 
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = '/hospital-atrium.jpg';
@@ -809,11 +840,11 @@ export const LandingPage = () => {
                   <Hospital className="w-5 h-5" />
                 </div>
                 <span className="text-xl font-black text-white">
-                  Groww<span className="text-teal-400">Park</span> Healthcare
+                  Med<span className="text-teal-400">Core</span> Healthcare
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-slate-400">
-                GrowwPark Technologies Private Limited Hospital Division. 
+                MedCore Healthcare Systems Private Limited. 
                 Dedicated to clinical excellence, compassionate patient outcomes, 
                 and enterprise digital healthcare governance.
               </p>
@@ -873,7 +904,7 @@ export const LandingPage = () => {
                 </li>
                 <li className="flex items-center space-x-2">
                   <Mail className="w-4 h-4 text-teal-400 shrink-0" />
-                  <span>contact@growwpark.com</span>
+                  <span>contact@medcore.com</span>
                 </li>
               </ul>
             </div>
@@ -881,10 +912,11 @@ export const LandingPage = () => {
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
-            <p>© {new Date().getFullYear()} GrowwPark Technologies Private Limited. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} MedCore Healthcare Systems. All rights reserved.</p>
             <div className="flex items-center space-x-6">
-              <Link to="/patient-portal" className="hover:text-teal-400 transition">Patient Portal</Link>
-              <Link to="/login" className="hover:text-teal-400 transition font-bold text-slate-400">Staff Portal Login</Link>
+              <Link to="/token-display" className="hover:text-teal-400 transition">Live OPD Tokens</Link>
+              <Link to="/login?type=patient" className="hover:text-teal-400 transition">Patient Portal</Link>
+              <Link to="/login?type=staff" className="hover:text-teal-400 transition font-bold text-slate-400">Staff Portal Login</Link>
               <span>Security ISO 27001 Certified</span>
             </div>
           </div>
@@ -916,6 +948,12 @@ export const LandingPage = () => {
                     <p className="text-xs text-slate-500">Instant token reservation for specialist OPD consultation</p>
                   </div>
                 </div>
+
+                {bookingError && (
+                  <div className="mb-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+                    {bookingError}
+                  </div>
+                )}
 
                 <form onSubmit={handleBookingSubmit} className="space-y-3.5 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1025,9 +1063,10 @@ export const LandingPage = () => {
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-md shadow-teal-600/30 cursor-pointer"
+                      disabled={bookingLoading}
+                      className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-md shadow-teal-600/30 disabled:opacity-50 cursor-pointer"
                     >
-                      Confirm Appointment Booking
+                      {bookingLoading ? 'Confirming Token...' : 'Confirm Appointment Booking'}
                     </button>
                   </div>
                 </form>
@@ -1048,6 +1087,12 @@ export const LandingPage = () => {
                     <span className="text-slate-500 font-medium">OPD Token Number:</span>
                     <span className="font-mono font-black text-teal-700 dark:text-teal-300 text-base">{bookingSuccess.token}</span>
                   </div>
+                  {bookingSuccess.mrn && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500 font-medium">Assigned MRN:</span>
+                      <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{bookingSuccess.mrn}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 font-medium">Patient:</span>
                     <span className="font-bold text-slate-800 dark:text-slate-200">{bookingSuccess.patientName}</span>
@@ -1066,16 +1111,28 @@ export const LandingPage = () => {
                   Please arrive 15 minutes prior to your time slot and display this token at the reception desk.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowBookingModal(false);
-                    setBookingSuccess(null);
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md cursor-pointer"
-                >
-                  Done
-                </button>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    to="/token-display"
+                    onClick={() => {
+                      setShowBookingModal(false);
+                      setBookingSuccess(null);
+                    }}
+                    className="py-2.5 rounded-xl border border-teal-600 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 font-bold text-xs flex items-center justify-center transition"
+                  >
+                    View Live Board
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowBookingModal(false);
+                      setBookingSuccess(null);
+                    }}
+                    className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             )}
           </div>

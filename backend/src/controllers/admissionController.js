@@ -1,5 +1,6 @@
 import { Admission } from '../models/Admission.js';
 import { Bed } from '../models/Ward.js';
+import { HousekeepingTask } from '../models/Housekeeping.js';
 import { emitRealtimeEvent } from '../utils/eventBus.js';
 import { createUnpaidInvoice } from '../utils/invoiceHelper.js';
 
@@ -155,8 +156,23 @@ export const dischargePatient = async (req, res) => {
 
   await admission.save();
 
-  // Release bed and set for cleaning
-  await Bed.findByIdAndUpdate(admission.bed, { status: 'CLEANING', currentAdmission: null });
+  // Release bed and set for cleaning + create Housekeeping ticket
+  const releasedBed = await Bed.findByIdAndUpdate(
+    admission.bed,
+    { status: 'CLEANING', currentAdmission: null },
+    { new: true }
+  );
+
+  await HousekeepingTask.create({
+    hospital: admission.hospital,
+    bed: admission.bed,
+    title: `Post-Discharge Bed Sanitization (${releasedBed?.bedNumber || 'Bed'})`,
+    areaType: 'BED_TURNOVER',
+    locationDescription: `${admission.ward?.name || 'Ward'} • Bed ${releasedBed?.bedNumber || ''}`.trim(),
+    assignedTo: 'Infection Control & Bed Turnover Team',
+    priority: 'URGENT',
+    status: 'PENDING'
+  });
 
   // Calculate Days Admitted and Bed Charges for Billing
   const days = Math.max(1, Math.ceil((new Date() - new Date(admission.admissionDate)) / (1000 * 60 * 60 * 24)));

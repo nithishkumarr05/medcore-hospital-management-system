@@ -2,6 +2,7 @@ import { Encounter } from '../models/Encounter.js';
 import { Appointment } from '../models/Appointment.js';
 import { LabOrder, LabTest } from '../models/LabTest.js';
 import { RadiologyOrder } from '../models/LabTest.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
 
 export const getEncounters = async (req, res) => {
   const { patientId, doctorId } = req.query;
@@ -33,7 +34,10 @@ export const createEncounter = async (req, res) => {
   // If tied to an appointment, mark appointment as completed
   if (req.body.appointment) {
     await Appointment.findByIdAndUpdate(req.body.appointment, { status: 'COMPLETED' });
+    emitRealtimeEvent('appointments', { action: 'COMPLETED', appointmentId: req.body.appointment });
   }
+
+  emitRealtimeEvent('consultations', { action: 'CREATED', encounterId: encounter._id });
 
   res.status(201).json({ success: true, data: encounter });
 };

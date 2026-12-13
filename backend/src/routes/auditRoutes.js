@@ -2,12 +2,13 @@ import express from 'express';
 import { AuditLog } from '../models/AuditLog.js';
 import { Notification } from '../models/Notification.js';
 import { protect } from '../middlewares/authMiddleware.js';
+import { authorizeRoles } from '../middlewares/rbacMiddleware.js';
 
 const router = express.Router();
 
 router.use(protect);
 
-router.get('/audit-logs', async (req, res) => {
+router.get('/audit-logs', authorizeRoles('SUPER_ADMIN'), async (req, res) => {
   const query = {};
   if (req.hospitalId) query.hospital = req.hospitalId;
   const logs = await AuditLog.find(query).sort({ createdAt: -1 }).limit(100);

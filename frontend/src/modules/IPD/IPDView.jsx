@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-react';
 import api from '../../services/api';
+import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 
 export const IPDView = () => {
   const [beds, setBeds] = useState([]);
@@ -49,8 +50,8 @@ export const IPDView = () => {
     followUpInstructions: 'Review in OPD after 10 days. Report to casualty in case of recurrent chest pain or breathing difficulty.'
   });
 
-  const fetchBedsAndWards = async () => {
-    setLoading(true);
+  const fetchBedsAndWards = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [bedRes, wardRes] = await Promise.all([
         api.get('/hospitals/beds', { params: selectedWard ? { ward: selectedWard } : {} }),
@@ -61,9 +62,11 @@ export const IPDView = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  useRealtimeSync(['beds'], () => fetchBedsAndWards(true));
 
   useEffect(() => {
     fetchBedsAndWards();
@@ -241,6 +244,21 @@ export const IPDView = () => {
                       </button>
                     </div>
                   </div>
+                ) : isOccupied ? (
+                  <div className="text-center py-1 space-y-1">
+                    <span className="text-[10px] text-teal-700 dark:text-teal-400 font-bold block">Occupied Bed</span>
+                    <button
+                      type="button"
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        await api.patch(`/hospitals/beds/${bed._id}/status`, { status: 'AVAILABLE' });
+                        fetchBedsAndWards(true);
+                      }}
+                      className="w-full py-1 bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold rounded-lg"
+                    >
+                      Release Bed
+                    </button>
+                  </div>
                 ) : isAvailable ? (
                   <div className="text-center py-2">
                     <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-black flex items-center justify-center">
@@ -248,9 +266,24 @@ export const IPDView = () => {
                     </span>
                   </div>
                 ) : (
-                  <div className="text-center py-2 text-[10px] font-bold text-amber-700 dark:text-amber-400 flex items-center justify-center space-x-1">
-                    <Sparkles className="w-3 h-3" />
-                    <span>Housekeeping Active</span>
+                  <div className="text-center py-1 space-y-1.5">
+                    <div className="text-[10px] font-bold text-amber-700 dark:text-amber-400 flex items-center justify-center space-x-1">
+                      <Sparkles className="w-3 h-3" />
+                      <span>Housekeeping Active</span>
+                    </div>
+                    {isCleaning && (
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          await api.patch(`/hospitals/beds/${bed._id}/status`, { status: 'AVAILABLE' });
+                          fetchBedsAndWards(true);
+                        }}
+                        className="w-full py-1 bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold rounded-lg shadow-xs cursor-pointer"
+                      >
+                        Mark Clean & Ready
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

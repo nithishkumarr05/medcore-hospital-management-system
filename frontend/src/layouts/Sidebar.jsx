@@ -31,52 +31,73 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen = false, setMobile
   const { user, role } = useAuth();
   const isCompact = collapsed && !mobileOpen;
 
+  const STAFF_ROLES = [
+    'SUPER_ADMIN',
+    'HOSPITAL_ADMIN',
+    'RECEPTIONIST',
+    'DOCTOR',
+    'NURSE',
+    'LAB_TECHNICIAN',
+    'RADIOLOGY_TECHNICIAN',
+    'PHARMACIST',
+    'BILLING_CASHIER'
+  ];
+
   const navigation = [
     {
       group: 'CLINICAL & PATIENTS',
       items: [
-        { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['*'] },
-        { name: 'Patient Registry', path: '/patients', icon: Users, roles: ['*'] },
-        { name: 'Appointments & Queue', path: '/appointments', icon: Calendar, roles: ['*'] },
-        { name: 'OPD Consultation', path: '/consultation', icon: Stethoscope, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
+        { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: STAFF_ROLES },
+        { name: 'Patient Registry', path: '/patients', icon: Users, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'RECEPTIONIST', 'DOCTOR', 'NURSE'] },
+        { name: 'Appointments & Queue', path: '/appointments', icon: Calendar, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'RECEPTIONIST', 'DOCTOR', 'NURSE'] },
+        { name: 'OPD Consultation', path: '/consultation', icon: Stethoscope, roles: ['SUPER_ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
         { name: 'Emergency / Triage', path: '/emergency', icon: AlertCircle, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST'] },
       ]
     },
     {
       group: 'INPATIENT & NURSING',
       items: [
-        { name: 'IPD & Bed Map', path: '/ipd', icon: BedDouble, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'MANAGEMENT'] },
-        { name: 'Nursing Station', path: '/nursing', icon: HeartPulse, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'NURSE', 'DOCTOR'] },
-        { name: 'Operation Theatre', path: '/ot', icon: Activity, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR', 'NURSE'] },
+        { name: 'IPD & Bed Map', path: '/ipd', icon: BedDouble, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST'] },
+        { name: 'Nursing Station', path: '/nursing', icon: HeartPulse, roles: ['SUPER_ADMIN', 'NURSE', 'DOCTOR'] },
+        { name: 'Operation Theatre', path: '/ot', icon: Activity, roles: ['SUPER_ADMIN', 'DOCTOR', 'NURSE'] },
       ]
     },
     {
       group: 'DIAGNOSTICS & DRUGS',
       items: [
-        { name: 'Laboratory', path: '/laboratory', icon: FlaskConical, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'LAB_TECHNICIAN', 'DOCTOR'] },
-        { name: 'Radiology / PACS', path: '/radiology', icon: Scan, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'RADIOLOGY_TECHNICIAN', 'DOCTOR'] },
-        { name: 'Pharmacy POS', path: '/pharmacy', icon: Pill, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'PHARMACIST', 'DOCTOR'] },
-        { name: 'Blood Bank', path: '/blood-bank', icon: Droplet, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR', 'NURSE', 'LAB_TECHNICIAN'] },
+        { name: 'Laboratory', path: '/laboratory', icon: FlaskConical, roles: ['SUPER_ADMIN', 'LAB_TECHNICIAN', 'DOCTOR'] },
+        { name: 'Radiology / PACS', path: '/radiology', icon: Scan, roles: ['SUPER_ADMIN', 'RADIOLOGY_TECHNICIAN', 'DOCTOR'] },
+        { name: 'Pharmacy POS', path: '/pharmacy', icon: Pill, roles: ['SUPER_ADMIN', 'PHARMACIST', 'DOCTOR'] },
+        { name: 'Blood Bank', path: '/blood-bank', icon: Droplet, roles: ['SUPER_ADMIN', 'DOCTOR', 'NURSE', 'LAB_TECHNICIAN'] },
       ]
     },
     {
       group: 'FINANCE & SUPPLY',
       items: [
-        { name: 'Billing & Cashier', path: '/billing', icon: Receipt, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'BILLING_CASHIER', 'MANAGEMENT'] },
-        { name: 'Insurance / TPA', path: '/insurance', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'INSURANCE_TPA', 'BILLING_CASHIER'] },
-        { name: 'Inventory & Store', path: '/inventory', icon: Boxes, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'STORE_INVENTORY', 'PHARMACIST'] },
-        { name: 'Housekeeping', path: '/housekeeping', icon: Sparkles, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'NURSE', 'MANAGEMENT'] },
+        { name: 'Billing & Cashier', path: '/billing', icon: Receipt, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'BILLING_CASHIER'] },
+        { name: 'Insurance / TPA', path: '/insurance', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'BILLING_CASHIER'] },
+        { name: 'Inventory & Store', path: '/inventory', icon: Boxes, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'PHARMACIST'] },
+        { name: 'Housekeeping', path: '/housekeeping', icon: Sparkles, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'NURSE'] },
       ]
     },
     {
       group: 'MANAGEMENT & PORTAL',
       items: [
-        { name: 'Reports & MIS', path: '/reports', icon: BarChart3, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'MANAGEMENT', 'DOCTOR'] },
-        { name: 'Patient Portal', path: '/patient-portal', icon: UserCircle, roles: ['*'] },
-        { name: 'Admin & Masters', path: '/admin', icon: Settings, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN'] },
+        { name: 'Reports & MIS', path: '/reports', icon: BarChart3, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN', 'DOCTOR'] },
+        { name: 'Patient Portal', path: '/patient-portal', icon: UserCircle, roles: ['PATIENT', 'SUPER_ADMIN'] },
+        { name: role === 'SUPER_ADMIN' ? 'System & Security Admin' : 'Hospital Staff & Masters', path: '/admin', icon: Settings, roles: ['SUPER_ADMIN', 'HOSPITAL_ADMIN'] },
       ]
     }
   ];
+
+  const visibleSections = navigation
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => item.roles.includes('*') || item.roles.includes(role) || role === 'SUPER_ADMIN'
+      )
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
     <>
@@ -84,12 +105,12 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen = false, setMobile
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden no-print"
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-40 lg:z-30 h-screen transition-all duration-300 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col ${
+        className={`fixed top-0 left-0 z-40 lg:z-30 h-screen transition-all duration-300 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col no-print ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${isCompact ? 'w-20' : 'w-64'}`}
       >
@@ -107,7 +128,7 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen = false, setMobile
             {!isCompact && (
               <div className="leading-tight">
                 <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-white flex items-center">
-                  Groww<span className="text-teal-600">Park</span>
+                  Med<span className="text-teal-600">Core</span>
                 </span>
                 <span className="text-[10px] uppercase font-semibold text-teal-600 tracking-wider block">
                   Enterprise HMS
@@ -135,7 +156,7 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen = false, setMobile
 
         {/* Nav Menu */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-          {navigation.map((section, idx) => (
+          {visibleSections.map((section, idx) => (
             <div key={idx}>
               {!isCompact && (
                 <h3 className="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
@@ -143,9 +164,7 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen = false, setMobile
                 </h3>
               )}
               <div className="space-y-1">
-                {section.items
-                  .filter(item => item.roles.includes('*') || item.roles.includes(role) || role === 'SUPER_ADMIN')
-                  .map((item) => {
+                {section.items.map((item) => {
                     const Icon = item.icon;
                     return (
                       <NavLink
@@ -175,7 +194,7 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen = false, setMobile
         {!isCompact && (
           <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
             <p className="font-semibold text-slate-700 dark:text-slate-300 truncate">
-              {user?.hospital?.name || 'GrowwPark Central'}
+              {user?.hospital?.name || 'MedCore Central'}
             </p>
             <p className="text-[11px] text-teal-600">v1.0 Production Ready</p>
           </div>

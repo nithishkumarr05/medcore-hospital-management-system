@@ -15,14 +15,30 @@ import {
   RefreshCw
 } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../contexts/AuthContext';
 
 export const AdminView = () => {
-  const [tab, setTab] = useState('users'); // users, departments, wards, audit
+  const { role } = useAuth();
+  const isSuperAdmin = role === 'SUPER_ADMIN';
+
+  const [tab, setTab] = useState('users'); // users, departments, wards, hospitals, audit
   const [users, setUsers] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [wards, setWards] = useState([]);
+  const [hospitals, setHospitals] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // New Hospital Form State (Super Admin only)
+  const [showAddHospital, setShowAddHospital] = useState(false);
+  const [hospitalForm, setHospitalForm] = useState({
+    name: '',
+    code: '',
+    email: '',
+    phone: '',
+    city: 'Bengaluru',
+    state: 'Karnataka'
+  });
 
   // New User Form State
   const [showAddUser, setShowAddUser] = useState(false);
@@ -45,16 +61,21 @@ export const AdminView = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [uRes, dRes, wRes, aRes] = await Promise.all([
+      const requests = [
         api.get('/users'),
         api.get('/hospitals/departments'),
-        api.get('/hospitals/wards'),
-        api.get('/audit-logs')
-      ]);
+        api.get('/hospitals/wards')
+      ];
+      if (isSuperAdmin) {
+        requests.push(api.get('/hospitals'), api.get('/audit-logs'));
+      }
+
+      const [uRes, dRes, wRes, hRes, aRes] = await Promise.all(requests);
       if (uRes.data.success) setUsers(uRes.data.data);
       if (dRes.data.success) setDepartments(dRes.data.data);
       if (wRes.data.success) setWards(wRes.data.data);
-      if (aRes.data.success) setAuditLogs(aRes.data.data);
+      if (hRes?.data?.success) setHospitals(hRes.data.data);
+      if (aRes?.data?.success) setAuditLogs(aRes.data.data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -64,7 +85,32 @@ export const AdminView = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [isSuperAdmin]);
+
+  const handleCreateHospital = async (e) => {
+    e.preventDefault();
+    try {
+      const { data } = await api.post('/hospitals', {
+        name: hospitalForm.name,
+        code: hospitalForm.code.toUpperCase(),
+        email: hospitalForm.email,
+        phone: hospitalForm.phone,
+        address: {
+          city: hospitalForm.city,
+          state: hospitalForm.state,
+          country: 'India'
+        }
+      });
+      if (data.success) {
+        setShowAddHospital(false);
+        setHospitalForm({ name: '', code: '', email: '', phone: '', city: 'Bengaluru', state: 'Karnataka' });
+        fetchData();
+        alert(`Hospital organization "${data.data.name}" created!`);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to create hospital.');
+    }
+  };
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
@@ -130,33 +176,60 @@ export const AdminView = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center space-x-2">
-            <Settings className="w-6 h-6 text-teal-600" />
-            <span>Hospital Administration & Enterprise Security</span>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            User access control, separate role credentials, clinical departments, ward tariffs, and immutable audit trails
+          <div className="flex items-center space-x-2">
+            <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center space-x-2">
+              <Settings className="w-6 h-6 text-teal-600" />
+              <span>{isSuperAdmin ? 'Enterprise System & Security Governance' : 'Hospital Staff & Campus Administration'}</span>
+            </h1>
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+              isSuperAdmin
+                ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+                : 'bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+            }`}>
+              {isSuperAdmin ? 'Super Admin Scope' : 'Hospital Admin Scope'}
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {isSuperAdmin
+              ? 'Multi-hospital organization setup, administrator provisioning, role credentials, and immutable security audit trails'
+              : 'Hospital staff accounts, clinical departments, and ward tariff management (Campus-scoped)'}
           </p>
         </div>
 
-        {tab === 'users' && (
-          <button
-            onClick={() => setShowAddUser(true)}
-            className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition self-start cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Staff Account</span>
-          </button>
-        )}
+        <div className="flex items-center space-x-2 self-start">
+          {tab === 'users' && (
+            <button
+              onClick={() => setShowAddUser(true)}
+              className="flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-teal-600/20 transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Staff Account</span>
+            </button>
+          )}
+          {tab === 'hospitals' && isSuperAdmin && (
+            <button
+              onClick={() => setShowAddHospital(true)}
+              className="flex items-center space-x-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md shadow-indigo-600/20 transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Hospital Campus</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex space-x-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800">
         {[
           { id: 'users', label: 'User Accounts & Roles', icon: Users },
           { id: 'departments', label: 'Clinical Departments', icon: Building },
           { id: 'wards', label: 'Wards & Bed Tariffs', icon: BedDouble },
-          { id: 'audit', label: 'Security Audit Logs', icon: History },
+          ...(isSuperAdmin
+            ? [
+                { id: 'hospitals', label: 'Hospital Organizations', icon: ShieldCheck },
+                { id: 'audit', label: 'Security Audit Logs', icon: History }
+              ]
+            : [])
         ].map((t) => {
           const Icon = t.icon;
           return (
@@ -240,27 +313,36 @@ export const AdminView = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right space-x-2">
-                      <button
-                        onClick={() => handleToggleStatus(u)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${
-                          u.status === 'ACTIVE'
-                            ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300'
-                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
-                        }`}
-                        title={u.status === 'ACTIVE' ? 'Deactivate Account' : 'Activate Account'}
-                      >
-                        {u.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
-                      </button>
-                      <button
-                        onClick={() => {
-                          setResetModalUser(u);
-                          setNewPassword('password123');
-                        }}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
-                        title="Reset Account Password"
-                      >
-                        Reset Key
-                      </button>
+                      {!isSuperAdmin && ['SUPER_ADMIN', 'HOSPITAL_ADMIN'].includes(u.role) ? (
+                        <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
+                          <Lock className="w-3 h-3" />
+                          <span>Protected Admin</span>
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => handleToggleStatus(u)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${
+                              u.status === 'ACTIVE'
+                                ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300'
+                                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            }`}
+                            title={u.status === 'ACTIVE' ? 'Deactivate Account' : 'Activate Account'}
+                          >
+                            {u.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setResetModalUser(u);
+                              setNewPassword('password123');
+                            }}
+                            className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                            title="Reset Account Password"
+                          >
+                            Reset Key
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -303,8 +385,33 @@ export const AdminView = () => {
         </div>
       )}
 
-      {/* Tab: Audit Logs */}
-      {tab === 'audit' && (
+      {/* Tab: Hospitals (Super Admin Only) */}
+      {tab === 'hospitals' && isSuperAdmin && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {hospitals.map((h) => (
+            <div key={h._id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  {h.code}
+                </span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {h.status}
+                </span>
+              </div>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">{h.name}</h3>
+              <p className="text-xs text-slate-500">
+                {h.address?.city || 'Bengaluru'}, {h.address?.state || 'Karnataka'} • {h.phone}
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Reg: {h.registrationNumber || 'N/A'} • GSTIN: {h.gstin || 'N/A'}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Tab: Audit Logs (Super Admin Only) */}
+      {tab === 'audit' && isSuperAdmin && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -400,7 +507,7 @@ export const AdminView = () => {
                   <input
                     type="email"
                     required
-                    placeholder="ramesh@growwpark.com"
+                    placeholder="ramesh@medcore.com"
                     value={userForm.email}
                     onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
@@ -437,10 +544,12 @@ export const AdminView = () => {
                     <option value="RADIOLOGY_TECHNICIAN">Radiology Technician</option>
                     <option value="PHARMACIST">Pharmacist</option>
                     <option value="BILLING_CASHIER">Billing Cashier</option>
-                    <option value="INSURANCE_TPA">Insurance / TPA</option>
-                    <option value="STORE_INVENTORY">Store & Inventory</option>
-                    <option value="HOSPITAL_ADMIN">Hospital Admin</option>
-                    <option value="MANAGEMENT">Executive Management</option>
+                    {isSuperAdmin && (
+                      <>
+                        <option value="HOSPITAL_ADMIN">Hospital Admin</option>
+                        <option value="SUPER_ADMIN">Super Admin</option>
+                      </>
+                    )}
                   </select>
                 </div>
                 <div>
@@ -498,6 +607,96 @@ export const AdminView = () => {
                   className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-600/30"
                 >
                   Create Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Hospital Modal (Super Admin Only) */}
+      {showAddHospital && isSuperAdmin && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white">Register New Hospital Campus</h3>
+              <button onClick={() => setShowAddHospital(false)} className="p-1.5 text-slate-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateHospital} className="space-y-3 mt-4 text-xs">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Hospital Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. MedCore South Branch"
+                  value={hospitalForm.name}
+                  onChange={(e) => setHospitalForm({ ...hospitalForm, name: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Campus Code *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="MC-SOUTH"
+                    value={hospitalForm.code}
+                    onChange={(e) => setHospitalForm({ ...hospitalForm, code: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Phone *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="+91 80 xxxx xxxx"
+                    value={hospitalForm.phone}
+                    onChange={(e) => setHospitalForm({ ...hospitalForm, phone: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Contact Email *</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="south@medcore.com"
+                  value={hospitalForm.email}
+                  onChange={(e) => setHospitalForm({ ...hospitalForm, email: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">City</label>
+                  <input
+                    type="text"
+                    value={hospitalForm.city}
+                    onChange={(e) => setHospitalForm({ ...hospitalForm, city: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">State</label>
+                  <input
+                    type="text"
+                    value={hospitalForm.state}
+                    onChange={(e) => setHospitalForm({ ...hospitalForm, state: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="pt-3 flex justify-end space-x-2">
+                <button type="button" onClick={() => setShowAddHospital(false)} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold">
+                  Cancel
+                </button>
+                <button type="submit" className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold">
+                  Create Hospital
                 </button>
               </div>
             </form>

@@ -31,20 +31,20 @@ All users authenticate with their unique **Login ID** (or Email) and **Password*
 
 | Role | Login ID | Email Address | Assigned Landing Dashboard |
 |---|---|---|---|
-| **Super Admin** | `superadmin` | `superadmin@growwpark.com` | Super Admin Dashboard (`/dashboard`) |
-| **Hospital Admin** | `admin` | `admin@growwpark.com` | Hospital Admin Dashboard (`/dashboard`) |
-| **Receptionist** | `reception` | `reception@growwpark.com` | Reception Queue (`/appointments`) |
-| **Doctor / Consultant** | `dr.sharma` | `dr.sharma@growwpark.com` | Clinical Workspace (`/consultation`) |
-| **Doctor (Internal Med)** | `dr.ananya` | `dr.ananya@growwpark.com` | Clinical Workspace (`/consultation`) |
-| **Nurse / Ward Care** | `nurse.priya` | `nurse.priya@growwpark.com` | Nursing Station (`/nursing`) |
-| **Lab Technician** | `lab.vikram` | `lab.vikram@growwpark.com` | Laboratory LIS (`/laboratory`) |
-| **Radiology Tech** | `rad.rahul` | `rad.rahul@growwpark.com` | Radiology PACS (`/radiology`) |
-| **Pharmacist** | `pharma.suresh` | `pharma.suresh@growwpark.com` | Pharmacy POS (`/pharmacy`) |
-| **Billing Cashier** | `billing.kavita` | `billing.kavita@growwpark.com` | Billing & Cashier (`/billing`) |
-| **Insurance / TPA** | `insurance.arun` | `insurance.arun@growwpark.com` | Claims & TPA (`/insurance`) |
-| **Store / Inventory** | `store.manish` | `store.manish@growwpark.com` | Inventory Store (`/inventory`) |
-| **Executive Management** | `mgmt.director` | `mgmt.director@growwpark.com` | MIS & Analytics (`/reports`) |
-| **Patient Portal** | `patient.rohit` | `patient.rohit@growwpark.com` | Patient Self-Service (`/patient-portal`) |
+| **Super Admin** | `superadmin` | `superadmin@medcore.com` | Super Admin Dashboard (`/dashboard`) |
+| **Hospital Admin** | `admin` | `admin@medcore.com` | Hospital Admin Dashboard (`/dashboard`) |
+| **Receptionist** | `reception` | `reception@medcore.com` | Reception Queue (`/appointments`) |
+| **Doctor / Consultant** | `dr.sharma` | `dr.sharma@medcore.com` | Clinical Workspace (`/consultation`) |
+| **Doctor (Internal Med)** | `dr.ananya` | `dr.ananya@medcore.com` | Clinical Workspace (`/consultation`) |
+| **Nurse / Ward Care** | `nurse.priya` | `nurse.priya@medcore.com` | Nursing Station (`/nursing`) |
+| **Lab Technician** | `lab.vikram` | `lab.vikram@medcore.com` | Laboratory LIS (`/laboratory`) |
+| **Radiology Tech** | `rad.rahul` | `rad.rahul@medcore.com` | Radiology PACS (`/radiology`) |
+| **Pharmacist** | `pharma.suresh` | `pharma.suresh@medcore.com` | Pharmacy POS (`/pharmacy`) |
+| **Billing Cashier** | `billing.kavita` | `billing.kavita@medcore.com` | Billing & Cashier (`/billing`) |
+| **Insurance / TPA** | `insurance.arun` | `insurance.arun@medcore.com` | Claims & TPA (`/insurance`) |
+| **Store / Inventory** | `store.manish` | `store.manish@medcore.com` | Inventory Store (`/inventory`) |
+| **Executive Management** | `mgmt.director` | `mgmt.director@medcore.com` | MIS & Analytics (`/reports`) |
+| **Patient Portal** | `patient.rohit` | `patient.rohit@medcore.com` | Patient Self-Service (`/patient-portal`) |
 
 *Default password for seeded accounts:* `password123`
 

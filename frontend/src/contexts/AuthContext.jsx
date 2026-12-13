@@ -13,9 +13,6 @@ export const ROLES = {
   RADIOLOGY_TECHNICIAN: { label: 'Radiology Tech', defaultPath: '/radiology', badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300' },
   PHARMACIST: { label: 'Pharmacist', defaultPath: '/pharmacy', badge: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' },
   BILLING_CASHIER: { label: 'Billing Cashier', defaultPath: '/billing', badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' },
-  INSURANCE_TPA: { label: 'Insurance / TPA', defaultPath: '/insurance', badge: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300' },
-  STORE_INVENTORY: { label: 'Store & Inventory', defaultPath: '/inventory', badge: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300' },
-  MANAGEMENT: { label: 'Executive Management', defaultPath: '/reports', badge: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200' },
   PATIENT: { label: 'Patient Portal', defaultPath: '/patient-portal', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' }
 };
 
@@ -29,9 +26,6 @@ export const ROLE_DASHBOARD_ROUTES = {
   RADIOLOGY_TECHNICIAN: '/radiology',
   PHARMACIST: '/pharmacy',
   BILLING_CASHIER: '/billing',
-  INSURANCE_TPA: '/insurance',
-  STORE_INVENTORY: '/inventory',
-  MANAGEMENT: '/reports',
   PATIENT: '/patient-portal'
 };
 
@@ -102,6 +96,19 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const registerPatient = async (patientData) => {
+    const { data } = await api.post('/auth/register-patient', patientData);
+    if (data.success && data.user) {
+      localStorage.setItem('growwpark_token', data.token);
+      setToken(data.token);
+      setUser(data.user);
+      if (data.user.hospital?._id) {
+        localStorage.setItem('growwpark_hospital_id', data.user.hospital._id);
+      }
+      return data;
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('growwpark_token');
     localStorage.removeItem('growwpark_hospital_id');
@@ -120,6 +127,7 @@ export const AuthProvider = ({ children }) => {
         darkMode,
         toggleDarkMode,
         login,
+        registerPatient,
         logout,
         getRoleDefaultRoute: (r) => ROLE_DASHBOARD_ROUTES[r] || '/dashboard'
       }}

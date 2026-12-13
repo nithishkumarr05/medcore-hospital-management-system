@@ -156,19 +156,16 @@ export const Login = () => {
   };
 
   const roleAccountsList = [
-    { role: 'Super Admin', loginId: 'superadmin', email: 'superadmin@growwpark.com', destination: 'Super Admin Dashboard (/dashboard)' },
-    { role: 'Hospital Admin', loginId: 'admin', email: 'admin@growwpark.com', destination: 'Hospital Admin Dashboard (/dashboard)' },
-    { role: 'Receptionist', loginId: 'reception', email: 'reception@growwpark.com', destination: 'Reception Queue (/appointments)' },
-    { role: 'Doctor / Consultant', loginId: 'dr.sharma', email: 'dr.sharma@growwpark.com', destination: 'Clinical Workspace (/consultation)' },
-    { role: 'Nurse / Ward Care', loginId: 'nurse.priya', email: 'nurse.priya@growwpark.com', destination: 'Nursing Station (/nursing)' },
-    { role: 'Lab Technician', loginId: 'lab.vikram', email: 'lab.vikram@growwpark.com', destination: 'Laboratory LIS (/laboratory)' },
-    { role: 'Radiology Tech', loginId: 'rad.rahul', email: 'rad.rahul@growwpark.com', destination: 'Radiology PACS (/radiology)' },
-    { role: 'Pharmacist', loginId: 'pharma.suresh', email: 'pharma.suresh@growwpark.com', destination: 'Pharmacy POS (/pharmacy)' },
-    { role: 'Billing Cashier', loginId: 'billing.kavita', email: 'billing.kavita@growwpark.com', destination: 'Billing & Cashier (/billing)' },
-    { role: 'Insurance / TPA', loginId: 'insurance.arun', email: 'insurance.arun@growwpark.com', destination: 'Claims & TPA (/insurance)' },
-    { role: 'Store / Inventory', loginId: 'store.manish', email: 'store.manish@growwpark.com', destination: 'Inventory Store (/inventory)' },
-    { role: 'Executive Management', loginId: 'mgmt.director', email: 'mgmt.director@growwpark.com', destination: 'MIS & Analytics (/reports)' },
-    { role: 'Patient Portal', loginId: 'patient.rohit', email: 'patient.rohit@growwpark.com', destination: 'Patient Self-Service (/patient-portal)' },
+    { role: 'Super Admin', loginId: 'superadmin', email: 'superadmin@medcore.com', destination: 'Super Admin Dashboard (/dashboard)' },
+    { role: 'Hospital Admin', loginId: 'admin', email: 'admin@medcore.com', destination: 'Hospital Admin Dashboard (/dashboard)' },
+    { role: 'Receptionist', loginId: 'reception', email: 'reception@medcore.com', destination: 'Reception Queue (/appointments)' },
+    { role: 'Doctor / Consultant', loginId: 'dr.sharma', email: 'dr.sharma@medcore.com', destination: 'Clinical Workspace (/consultation)' },
+    { role: 'Nurse / Ward Care', loginId: 'nurse.priya', email: 'nurse.priya@medcore.com', destination: 'Nursing Station (/nursing)' },
+    { role: 'Lab Technician', loginId: 'lab.vikram', email: 'lab.vikram@medcore.com', destination: 'Laboratory LIS (/laboratory)' },
+    { role: 'Radiology Tech', loginId: 'rad.rahul', email: 'rad.rahul@medcore.com', destination: 'Radiology PACS (/radiology)' },
+    { role: 'Pharmacist', loginId: 'pharma.suresh', email: 'pharma.suresh@medcore.com', destination: 'Pharmacy POS (/pharmacy)' },
+    { role: 'Billing Cashier', loginId: 'billing.kavita', email: 'billing.kavita@medcore.com', destination: 'Billing & Cashier (/billing)' },
+    { role: 'Patient Portal', loginId: 'patient.rohit', email: 'patient.rohit@medcore.com', destination: 'Patient Self-Service (/patient-portal)' },
   ];
 
   return (
@@ -197,7 +194,7 @@ export const Login = () => {
           </div>
           <div className="leading-tight">
             <span className="font-black text-base tracking-tight text-white flex items-center">
-              Groww<span className="text-teal-400">Park</span>
+              Med<span className="text-teal-400">Core</span>
             </span>
             <span className="text-[9px] uppercase tracking-widest text-teal-300/80 font-bold block">
               Enterprise Hospital Management System
@@ -246,7 +243,7 @@ export const Login = () => {
                 </h1>
 
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Welcome to the GrowwPark Patient Portal. Securely view your verified doctor consultation notes, 
+                  Welcome to the MedCore Patient Portal. Securely view your verified doctor consultation notes, 
                   digital e-prescriptions, diagnostic test reports, and billing receipts from any device.
                 </p>
 
@@ -330,7 +327,7 @@ export const Login = () => {
                   <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
                     <div className="flex items-center space-x-2 text-amber-400 mb-0.5">
                       <ShieldCheck className="w-4 h-4" />
-                      <span className="text-xs font-bold text-white">12 RBAC Roles</span>
+                      <span className="text-xs font-bold text-white">10 RBAC Roles</span>
                     </div>
                     <p className="text-[10px] text-slate-400">Strict server-verified access control</p>
                   </div>
@@ -384,7 +381,7 @@ export const Login = () => {
                 {activeTab === 'patient' ? <UserCheck className="w-4 h-4" /> : <Hospital className="w-4 h-4" />}
               </div>
               <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-                Groww<span className="text-teal-600">Park</span>
+                Med<span className="text-teal-600">Core</span>
               </h2>
               <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mt-0.5">
                 {activeTab === 'patient' 
@@ -628,7 +625,7 @@ export const Login = () => {
 
       {/* Footer Info */}
       <footer className="relative z-10 px-6 py-2.5 text-center text-[10px] text-slate-400 border-t border-white/10 backdrop-blur-md bg-slate-900/40 flex items-center justify-between">
-        <span className="hidden sm:inline">GrowwPark Technologies Private Limited • All Rights Reserved</span>
+        <span className="hidden sm:inline">MedCore Healthcare Systems • All Rights Reserved</span>
         <span className="mx-auto sm:mx-0 flex items-center space-x-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-teal-400 inline" />
           <span>256-Bit SSL Encrypted Healthcare Infrastructure • ISO 27001</span>
@@ -676,7 +673,7 @@ export const Login = () => {
                   required
                   value={forgotInput}
                   onChange={(e) => setForgotInput(e.target.value)}
-                  placeholder="e.g. dr.sharma or superadmin@growwpark.com"
+                  placeholder="e.g. dr.sharma or superadmin@medcore.com"
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
@@ -713,7 +710,7 @@ export const Login = () => {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">Hospital Staff Account Directory</h3>
-                  <p className="text-xs text-slate-500">All 12 role accounts and login identifiers</p>
+                  <p className="text-xs text-slate-500">All 10 hospital & patient role accounts</p>
                 </div>
               </div>
               <button

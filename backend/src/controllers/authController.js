@@ -1,5 +1,6 @@
 import { User } from '../models/User.js';
 import { Hospital } from '../models/Hospital.js';
+import { Patient } from '../models/Patient.js';
 import { generateToken } from '../utils/jwt.js';
 
 // @desc    Auth user & get token via Login ID or Email
@@ -110,4 +111,106 @@ export const forgotPassword = async (req, res) => {
     success: true,
     message: `Password reset request logged for ${user.name}. Default administrator reset is available via the Admin User Management panel.`
   });
+};
+
+// @desc    Register a new patient account & create Master Patient record
+// @route   POST /api/v1/auth/register-patient
+export const registerPatient = async (req, res) => {
+  try {
+    const { firstName, lastName, email, phone, password, gender, dateOfBirth, bloodGroup } = req.body;
+
+    if (!firstName || !lastName || !email || !phone || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide First Name, Last Name, Email, Phone number, and Password.'
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long.'
+      });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const cleanPhone = phone.trim();
+
+    // Check if user already exists
+    const existingUser = await User.findOne({
+      $or: [{ email: cleanEmail }, { phone: cleanPhone }]
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'An account with this email or phone number already exists. Please sign in.'
+      });
+    }
+
+    // Get default hospital
+    const hospital = await Hospital.findOne();
+    const hospitalId = hospital ? hospital._id : null;
+
+    // Generate unique MRN
+    const count = await Patient.countDocuments();
+    const year = new Date().getFullYear();
+    const mrn = `GP-${year}-${String(count + 1).padStart(4, '0')}`;
+
+    // Create Patient Record in Master Patient Index
+    const newPatient = await Patient.create({
+      hospital: hospitalId,
+      mrn,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: cleanEmail,
+      phone: cleanPhone,
+      gender: ['MALE', 'FEMALE', 'OTHER'].includes(gender) ? gender : 'MALE',
+      dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : new Date('1995-01-01'),
+      bloodGroup: bloodGroup || 'UNKNOWN',
+      address: {
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        country: 'India'
+      },
+      status: 'ACTIVE'
+    });
+
+    // Create User credentials with PATIENT role
+    const newUser = await User.create({
+      name: `${firstName.trim()} ${lastName.trim()}`,
+      email: cleanEmail,
+      loginId: cleanEmail.split('@')[0],
+      phone: cleanPhone,
+      password,
+      role: 'PATIENT',
+      hospital: hospitalId,
+      status: 'ACTIVE'
+    });
+
+    const token = generateToken(newUser._id);
+
+    res.status(201).json({
+      success: true,
+      message: `Welcome, ${newUser.name}! Your patient account and MRN (${newPatient.mrn}) have been created.`,
+      token,
+      user: {
+        _id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        loginId: newUser.loginId,
+        role: newUser.role,
+        hospital: newUser.hospital,
+        phone: newUser.phone,
+        mrn: newPatient.mrn,
+        patientId: newPatient._id
+      }
+    });
+  } catch (error) {
+    console.error('Patient Registration Error:', error);
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Internal server error during patient registration.'
+    });
+  }
 };

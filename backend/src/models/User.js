@@ -19,9 +19,6 @@ const userSchema = new mongoose.Schema({
       'RADIOLOGY_TECHNICIAN',
       'PHARMACIST',
       'BILLING_CASHIER',
-      'INSURANCE_TPA',
-      'STORE_INVENTORY',
-      'MANAGEMENT',
       'PATIENT'
     ],
     default: 'RECEPTIONIST'

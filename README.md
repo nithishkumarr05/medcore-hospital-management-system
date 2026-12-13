@@ -74,20 +74,20 @@ docker-compose up --build
 
 | Role | Email |
 |---|---|
-| **Super Admin** | `superadmin@growwpark.com` |
-| **Hospital Admin** | `admin@growwpark.com` |
-| **Doctor (Cardiology)** | `dr.sharma@growwpark.com` |
-| **Doctor (Gen Med)** | `dr.ananya@growwpark.com` |
-| **Receptionist** | `reception@growwpark.com` |
-| **Nurse** | `nurse.priya@growwpark.com` |
-| **Lab Technician** | `lab.vikram@growwpark.com` |
-| **Radiology Technician** | `rad.rahul@growwpark.com` |
-| **Pharmacist** | `pharma.suresh@growwpark.com` |
-| **Billing Cashier** | `billing.kavita@growwpark.com` |
-| **Insurance / TPA** | `insurance.arun@growwpark.com` |
-| **Store & Inventory** | `store.manish@growwpark.com` |
-| **Management** | `mgmt.director@growwpark.com` |
-| **Patient Portal** | `patient.rohit@growwpark.com` |
+| **Super Admin** | `superadmin@medcore.com` |
+| **Hospital Admin** | `admin@medcore.com` |
+| **Doctor (Cardiology)** | `dr.sharma@medcore.com` |
+| **Doctor (Gen Med)** | `dr.ananya@medcore.com` |
+| **Receptionist** | `reception@medcore.com` |
+| **Nurse** | `nurse.priya@medcore.com` |
+| **Lab Technician** | `lab.vikram@medcore.com` |
+| **Radiology Technician** | `rad.rahul@medcore.com` |
+| **Pharmacist** | `pharma.suresh@medcore.com` |
+| **Billing Cashier** | `billing.kavita@medcore.com` |
+| **Insurance / TPA** | `insurance.arun@medcore.com` |
+| **Store & Inventory** | `store.manish@medcore.com` |
+| **Management** | `mgmt.director@medcore.com` |
+| **Patient Portal** | `patient.rohit@medcore.com` |
 
 *Note: Use the "Role Persona Switcher" in the top navigation bar to switch between roles instantly during demonstration.*
 

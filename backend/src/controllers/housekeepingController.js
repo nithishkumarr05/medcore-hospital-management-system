@@ -1,5 +1,6 @@
 import { HousekeepingTask } from '../models/Housekeeping.js';
 import { Bed } from '../models/Ward.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
 
 export const getHousekeepingTasks = async (req, res) => {
   const query = {};
@@ -27,8 +28,10 @@ export const updateHousekeepingStatus = async (req, res) => {
   }, { new: true });
 
   // If this was a bed turnover and completed, mark bed as AVAILABLE
-  if (bedId && status === 'COMPLETED') {
-    await Bed.findByIdAndUpdate(bedId, { status: 'AVAILABLE' });
+  const resolvedBedId = bedId || task?.bed;
+  if (resolvedBedId && status === 'COMPLETED') {
+    await Bed.findByIdAndUpdate(resolvedBedId, { status: 'AVAILABLE', currentAdmission: null });
+    emitRealtimeEvent('beds', { action: 'CLEANED', bedId: resolvedBedId });
   }
 
   res.json({ success: true, data: task });

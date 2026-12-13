@@ -38,7 +38,7 @@ test('2. POST /auth/login - Authenticates doctor successfully', async () => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      email: 'dr.sharma@growwpark.com',
+      email: 'dr.sharma@medcore.com',
       password: 'password123'
     })
   });
@@ -57,7 +57,7 @@ test('3. GET /auth/me - Retrieves authenticated user profile', async () => {
   assert.strictEqual(res.status, 200);
   const data = await res.json();
   assert.strictEqual(data.success, true);
-  assert.strictEqual(data.user.email, 'dr.sharma@growwpark.com');
+  assert.strictEqual(data.user.email, 'dr.sharma@medcore.com');
 });
 
 test('4. GET /patients - Retrieves patient registry', async () => {

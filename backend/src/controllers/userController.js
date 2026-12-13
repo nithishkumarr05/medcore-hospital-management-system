@@ -89,6 +89,19 @@ export const createUser = async (req, res) => {
 export const updateUser = async (req, res) => {
   const targetUserId = req.params.id;
 
+  const existingTarget = await User.findById(targetUserId);
+  if (!existingTarget) {
+    return res.status(404).json({ success: false, message: 'User account not found.' });
+  }
+
+  // Only Super Admin may modify Super Admin or Hospital Admin accounts
+  if (['SUPER_ADMIN', 'HOSPITAL_ADMIN'].includes(existingTarget.role) && req.user.role !== 'SUPER_ADMIN') {
+    return res.status(403).json({
+      success: false,
+      message: 'Only Super Administrators can modify Administrator accounts.'
+    });
+  }
+
   // Prevent users from elevating or altering their own assigned role!
   if (req.user._id.toString() === targetUserId && req.body.role && req.body.role !== req.user.role) {
     return res.status(403).json({
@@ -105,11 +118,6 @@ export const updateUser = async (req, res) => {
   }
 
   const user = await User.findByIdAndUpdate(targetUserId, updates, { new: true, runValidators: true }).select('-password');
-  
-  if (!user) {
-    return res.status(404).json({ success: false, message: 'User account not found.' });
-  }
-
   res.json({ success: true, message: 'User updated successfully.', data: user });
 };
 
@@ -123,6 +131,13 @@ export const resetUserPassword = async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) {
     return res.status(404).json({ success: false, message: 'User account not found.' });
+  }
+
+  if (['SUPER_ADMIN', 'HOSPITAL_ADMIN'].includes(user.role) && req.user.role !== 'SUPER_ADMIN') {
+    return res.status(403).json({
+      success: false,
+      message: 'Only Super Administrators can reset Administrator passwords.'
+    });
   }
 
   user.password = newPassword;

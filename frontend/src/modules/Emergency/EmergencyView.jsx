@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import api from '../../services/api';
+import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 
 export const EmergencyView = () => {
   const [emergencies, setEmergencies] = useState([]);
@@ -32,8 +33,8 @@ export const EmergencyView = () => {
     disposition: 'OBSERVATION'
   });
 
-  const fetchEmergencies = async () => {
-    setLoading(true);
+  const fetchEmergencies = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const { data } = await api.get('/emergency');
       if (data.success) {
@@ -42,9 +43,11 @@ export const EmergencyView = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  useRealtimeSync(['emergency', 'patients'], () => fetchEmergencies(true));
 
   useEffect(() => {
     fetchEmergencies();

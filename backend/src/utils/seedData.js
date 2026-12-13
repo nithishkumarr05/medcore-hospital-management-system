@@ -33,7 +33,7 @@ export const seedDatabase = async () => {
     const hospital = await Hospital.create({
       name: 'MedCore Multi-Specialty Super Hospital',
       code: 'MC-CENTRAL',
-      email: 'contact@growwpark.com',
+      email: 'contact@medcore.com',
       phone: '+91 80 4567 8900',
       address: {
         street: '42 Healthcare Boulevard, Koramangala',
@@ -110,28 +110,28 @@ export const seedDatabase = async () => {
     const usersData = [
       {
         name: 'Alexander Mitchell',
-        email: 'superadmin@growwpark.com',
+        email: 'superadmin@medcore.com',
         role: 'SUPER_ADMIN',
         hospital: hospital._id,
         phone: '+91 98801 11001'
       },
       {
         name: 'Dr. Rajeshwari Varma',
-        email: 'admin@growwpark.com',
+        email: 'admin@medcore.com',
         role: 'HOSPITAL_ADMIN',
         hospital: hospital._id,
         phone: '+91 98801 11002'
       },
       {
         name: 'Sneha Patel',
-        email: 'reception@growwpark.com',
+        email: 'reception@medcore.com',
         role: 'RECEPTIONIST',
         hospital: hospital._id,
         phone: '+91 98801 11003'
       },
       {
         name: 'Dr. Arvind Sharma, MD, DM',
-        email: 'dr.sharma@growwpark.com',
+        email: 'dr.sharma@medcore.com',
         role: 'DOCTOR',
         hospital: hospital._id,
         department: deptCardio._id,
@@ -142,7 +142,7 @@ export const seedDatabase = async () => {
       },
       {
         name: 'Dr. Ananya Roy, MD',
-        email: 'dr.ananya@growwpark.com',
+        email: 'dr.ananya@medcore.com',
         role: 'DOCTOR',
         hospital: hospital._id,
         department: deptGeneralMed._id,
@@ -153,7 +153,7 @@ export const seedDatabase = async () => {
       },
       {
         name: 'Sister Priya Nair',
-        email: 'nurse.priya@growwpark.com',
+        email: 'nurse.priya@medcore.com',
         role: 'NURSE',
         hospital: hospital._id,
         department: deptCardio._id,
@@ -161,7 +161,7 @@ export const seedDatabase = async () => {
       },
       {
         name: 'Vikram Joshi',
-        email: 'lab.vikram@growwpark.com',
+        email: 'lab.vikram@medcore.com',
         role: 'LAB_TECHNICIAN',
         hospital: hospital._id,
         department: deptPathology._id,
@@ -169,7 +169,7 @@ export const seedDatabase = async () => {
       },
       {
         name: 'Rahul Sen',
-        email: 'rad.rahul@growwpark.com',
+        email: 'rad.rahul@medcore.com',
         role: 'RADIOLOGY_TECHNICIAN',
         hospital: hospital._id,
         department: deptRadiology._id,
@@ -177,7 +177,7 @@ export const seedDatabase = async () => {
       },
       {
         name: 'Suresh Kumar, B.Pharm',
-        email: 'pharma.suresh@growwpark.com',
+        email: 'pharma.suresh@medcore.com',
         role: 'PHARMACIST',
         hospital: hospital._id,
         department: deptPharmacy._id,
@@ -185,35 +185,14 @@ export const seedDatabase = async () => {
       },
       {
         name: 'Kavita Deshmukh',
-        email: 'billing.kavita@growwpark.com',
+        email: 'billing.kavita@medcore.com',
         role: 'BILLING_CASHIER',
         hospital: hospital._id,
         phone: '+91 98801 11010'
       },
       {
-        name: 'Arun Bhatia',
-        email: 'insurance.arun@growwpark.com',
-        role: 'INSURANCE_TPA',
-        hospital: hospital._id,
-        phone: '+91 98801 11011'
-      },
-      {
-        name: 'Manish Gupta',
-        email: 'store.manish@growwpark.com',
-        role: 'STORE_INVENTORY',
-        hospital: hospital._id,
-        phone: '+91 98801 11012'
-      },
-      {
-        name: 'Vikrant Goenka',
-        email: 'mgmt.director@growwpark.com',
-        role: 'MANAGEMENT',
-        hospital: hospital._id,
-        phone: '+91 98801 11013'
-      },
-      {
         name: 'Rohit K. Mehra',
-        email: 'patient.rohit@growwpark.com',
+        email: 'patient.rohit@medcore.com',
         role: 'PATIENT',
         hospital: hospital._id,
         phone: '+91 98801 11014'
@@ -231,9 +210,9 @@ export const seedDatabase = async () => {
     }
     console.log(`[Seed] Created ${users.length} authenticated users across all 12 roles`);
 
-    const doctorSharma = users.find(u => u.email === 'dr.sharma@growwpark.com');
-    const doctorAnanya = users.find(u => u.email === 'dr.ananya@growwpark.com');
-    const nursePriya = users.find(u => u.email === 'nurse.priya@growwpark.com');
+    const doctorSharma = users.find(u => u.email === 'dr.sharma@medcore.com');
+    const doctorAnanya = users.find(u => u.email === 'dr.ananya@medcore.com');
+    const nursePriya = users.find(u => u.email === 'nurse.priya@medcore.com');
 
     // 5. Wards & Beds
     const wardIcu = await Ward.create({
@@ -308,7 +287,7 @@ export const seedDatabase = async () => {
       gender: 'MALE',
       bloodGroup: 'B+',
       phone: '+91 98801 11014',
-      email: 'patient.rohit@growwpark.com',
+      email: 'patient.rohit@medcore.com',
       address: {
         street: '74 Palm Grove Avenue',
         city: 'Bengaluru',

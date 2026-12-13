@@ -1,5 +1,6 @@
 import { Hospital, Branch, Department } from '../models/Hospital.js';
 import { Ward, Bed } from '../models/Ward.js';
+import { emitRealtimeEvent } from '../utils/eventBus.js';
 
 // Hospitals
 export const getHospitals = async (req, res) => {
@@ -58,5 +59,6 @@ export const updateBedStatus = async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
   const bed = await Bed.findByIdAndUpdate(id, { status }, { new: true });
+  emitRealtimeEvent('beds', { action: 'STATUS_UPDATED', bedId: id, status });
   res.json({ success: true, data: bed });
 };
